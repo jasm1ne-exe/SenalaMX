@@ -1,6 +1,7 @@
 //importaciones
 import { useEffect, useMemo, useRef } from "react";
 import { Marker, Popup } from "react-leaflet";
+import { useLeafletContext } from "@react-leaflet/core";
 import { Link } from "react-router";
 import L from "leaflet";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -51,10 +52,20 @@ export default function MarcadorReporte({ reporte, abrir = false }) {
   );
   const foto = urlFoto(reporte.foto_path);
   const markerRef = useRef(null);
+  // layerContainer es donde vive el marcador: el grupo de GrupoMarcadores.jsx
+  const { layerContainer } = useLeafletContext();
 
   useEffect(() => {
-    if (abrir) markerRef.current?.openPopup();
-  }, [abrir]);
+    const marcador = markerRef.current;
+    if (!abrir || !marcador) return;
+    // Si el marcador está escondido dentro de un grupo, zoomToShowLayer acerca
+    // el mapa (o abre el abanico) hasta que se ve, y luego se abre el popup
+    if (layerContainer && layerContainer.zoomToShowLayer) {
+      layerContainer.zoomToShowLayer(marcador, () => marcador.openPopup());
+    } else {
+      marcador.openPopup();
+    }
+  }, [abrir, layerContainer]);
 
 //se dibuja el mapa
   return (

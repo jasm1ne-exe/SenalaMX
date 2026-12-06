@@ -1,8 +1,8 @@
 import { Link, useLocation, useNavigate } from "react-router";
-import { LogOut, User } from "lucide-react";
+import { ClipboardList, LogOut, User } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 
-// Parte del usuario: su inicial, nombre, "Panel" (solo admins) y cerrar sesión.
+// Parte del usuario: su inicial, nombre, "Mis reportes", "Panel" (solo admins) y cerrar sesión.
 // Si no hay sesión muestra "Iniciar sesión" y "Registrarme". Mientras carga no muestra nada.
 // variante: "barra" (como se ve en el encabezado de las otras páginas) o "panel" (panel del mapa)
 export default function BloqueUsuario({ variante = "barra" }) {
@@ -45,6 +45,16 @@ export default function BloqueUsuario({ variante = "barra" }) {
               Hola, {nombre}
             </span>
           </div>
+
+          {/* Mis reportes: solo ícono, del mismo tamaño que el botón de salir */}
+          <Link
+            to="/mis-reportes"
+            title="Mis reportes"
+            aria-label="Mis reportes"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-500"
+          >
+            <ClipboardList className="h-5 w-5" />
+          </Link>
 
           <button
             type="button"
@@ -102,6 +112,17 @@ export default function BloqueUsuario({ variante = "barra" }) {
           {nombre.charAt(0).toUpperCase()}
         </span>
         <span className="hidden truncate sm:inline">Hola, {nombre}</span>
+        {/* En celular solo el ícono; desde sm también el texto */}
+        {pathname !== "/mis-reportes" && (
+          <Link
+            to="/mis-reportes"
+            title="Mis reportes"
+            className="flex items-center gap-1 rounded-lg p-2 font-medium text-marca-700 hover:bg-marca-50 sm:px-3 sm:py-1.5"
+          >
+            <ClipboardList className="h-4 w-4" />
+            <span className="sr-only sm:not-sr-only">Mis reportes</span>
+          </Link>
+        )}
         {rutaPanel && !enPanel && (
           <Link
             to={rutaPanel}

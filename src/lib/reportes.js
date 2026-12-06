@@ -103,6 +103,19 @@ export function cargarReportesDepartamento(departamentoId, estado) {
   return filtrarEstado(consulta, estado);
 }
 
+// Los reportes que hizo un usuario con su cuenta, los más nuevos primero.
+// Se leen de la tabla (no de la vista pública) para que también salgan los
+// rechazados: la base de datos deja que cada usuario lea los suyos.
+// El filtro por usuario_id hace falta porque admins y funcionarios pueden
+// leer más reportes que solo los suyos.
+export function cargarMisReportes(usuarioId) {
+  return supabase
+    .from("reportes")
+    .select(COLUMNAS_REPORTE)
+    .eq("usuario_id", usuarioId)
+    .order("created_at", { ascending: false });
+}
+
 // Fecha y hora en formato corto, ej: "8 nov 2026, 10:30"
 export function formatearFecha(fecha) {
   return new Date(fecha).toLocaleString("es-MX", {
@@ -130,6 +143,18 @@ export function normalizarFolio(texto) {
 // data es null si el folio no existe.
 export function consultarFolio(folio) {
   return supabase.rpc("consultar_folio", { p_folio: folio });
+}
+
+// Reportes abiertos de la misma categoría cerca de un punto, para avisar de
+// posibles duplicados antes de enviar uno nuevo (función reportes_cercanos).
+// Devuelve hasta 5, del más cercano al más lejano, con distancia aproximada.
+export function buscarReportesCercanos(lat, lng, categoriaId, radioMetros = 100) {
+  return supabase.rpc("reportes_cercanos", {
+    p_lat: lat,
+    p_lng: lng,
+    p_radio_m: radioMetros,
+    p_categoria: categoriaId,
+  });
 }
 
 // El trigger en la base de datos cambia el estado del reporte

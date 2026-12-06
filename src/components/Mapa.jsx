@@ -20,6 +20,7 @@ import FormularioReporte from "./formularioReportes";
 import MarcadorReporte from "./MarcadorReporte";
 import ControlesMapa from "./ControlesMapa";
 import CapaVectorial from "./CapaVectorial";
+import GrupoMarcadores from "./GrupoMarcadores";
 import AvisoFolio from "./AvisoFolio";
 import { cargarReportesMapa } from "../lib/reportes";
 
@@ -266,6 +267,9 @@ export default function MapView({
       <MapContainer
         center={DEFAULT_POSITION}
         zoom={13}
+        // La agrupación de marcadores necesita saber hasta dónde se puede acercar
+        // (19 es lo máximo del satélite)
+        maxZoom={19}
         scrollWheelZoom={true}
         zoomControl={false}
         className="h-full w-full"
@@ -312,13 +316,17 @@ export default function MapView({
           onSeleccionar={seleccionarUbicacion}
         />
 
-        {reportesVisibles.map((reporte) => (
-          <MarcadorReporte
-            key={reporte.id}
-            reporte={reporte}
-            abrir={reporte.id === reporteNuevoId}
-          />
-        ))}
+        {/* Los reportes muy juntos se agrupan en un círculo con número.
+            El pin de abajo (dónde reportar) va fuera del grupo para que nunca se junte */}
+        <GrupoMarcadores>
+          {reportesVisibles.map((reporte) => (
+            <MarcadorReporte
+              key={reporte.id}
+              reporte={reporte}
+              abrir={reporte.id === reporteNuevoId}
+            />
+          ))}
+        </GrupoMarcadores>
 
         {/* zIndexOffset: con el formulario abierto el pin va encima de todos los reportes
             para poder arrastrarlo; cerrado se va hasta abajo para no tapar ninguno */}

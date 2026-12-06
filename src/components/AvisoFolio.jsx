@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { Check, CircleCheck, Copy, X } from "lucide-react";
+import { useAuth } from "../context/useAuth";
 
 // Tarjeta que aparece arriba del mapa al enviar un reporte.
 // No se quita sola: el usuario necesita tiempo para anotar o copiar su folio.
 export default function AvisoFolio({ folio, onCerrar }) {
+  const { user } = useAuth();
   // "nada", "copiado" o "error"
   const [copia, setCopia] = useState("nada");
 
@@ -78,6 +80,26 @@ export default function AvisoFolio({ folio, onCerrar }) {
       >
         Ver seguimiento
       </Link>
+
+      {/* Con sesión: el reporte ya quedó en su lista.
+          Sin sesión: este reporte no se liga a ninguna cuenta (por eso dice
+          "próximos"), pero se le invita a registrarse para los siguientes. */}
+      {user ? (
+        <p className="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-600">
+          También lo verás en{" "}
+          <Link to="/mis-reportes" className="font-medium text-marca-700 hover:underline">
+            Mis reportes
+          </Link>
+          .
+        </p>
+      ) : (
+        <p className="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-600">
+          <Link to="/registro" className="font-medium text-marca-700 hover:underline">
+            Crea una cuenta
+          </Link>{" "}
+          para ver tus próximos reportes en un solo lugar, sin anotar folios.
+        </p>
+      )}
     </div>
   );
 }
