@@ -148,6 +148,9 @@ export default function MapView({
   const [avisoUbicacionVisible, setAvisoUbicacionVisible] = useState(true);
   // true cuando el usuario cierra con la X el aviso de "no pudimos usar tu ubicación"
   const [avisoErrorCerrado, setAvisoErrorCerrado] = useState(false);
+  // Código del último error de ubicación (null = sin error).
+  // 1 = permiso bloqueado, 2 = ubicación no disponible, 3 = se acabó el tiempo
+  const [codigoErrorUbicacion, setCodigoErrorUbicacion] = useState(null);
   const [moved, setMoved] = useState(false);
   const markerRef = useRef(null);
   // Reportes ya guardados, cada uno se dibuja con su marcador
@@ -225,20 +228,41 @@ export default function MapView({
   //funcion para obtener la ubicacion del dispositivo.
   //Solo actualiza el estado dentro de los callbacks (cuando llega la respuesta del navegador).
   const obtenerUbicacion = (opciones = {}) => {
-    navigator.geolocation.getCurrentPosition(
-      (location) => {
-        const { latitude, longitude } = location.coords;
+    const ubicacionEncontrada = (location) => {
+      const { latitude, longitude } = location.coords;
 
-        setPosition([latitude, longitude]);
-        setCenter([latitude, longitude]);
-        setMoved(false);
-        setStatus("success");
-        setAvisoUbicacionVisible(true);
-        despues(3000, () => setAvisoUbicacionVisible(false));
-      },
-      () => {
-        // Si falla, se mantienen las coordenadas predeterminadas
-        setStatus("fallback");
+      setPosition([latitude, longitude]);
+      setCenter([latitude, longitude]);
+      setMoved(false);
+      setCodigoErrorUbicacion(null);
+      setStatus("success");
+      setAvisoUbicacionVisible(true);
+      despues(3000, () => setAvisoUbicacionVisible(false));
+    };
+
+    // Si falla, se mantienen las coordenadas predeterminadas
+    const ubicacionFallida = (error) => {
+      console.warn("No se pudo obtener la ubicación:", error.code, error.message);
+      setCodigoErrorUbicacion(error.code);
+      setStatus("fallback");
+    };
+
+    // Primer intento: con precisión alta (GPS en el celular).
+    navigator.geolocation.getCurrentPosition(
+      ubicacionEncontrada,
+      (error) => {
+        // En Chrome de computadora no hay GPS y la precisión alta puede tardar
+        // demasiado (code 3 = se acabó el tiempo, code 2 = no disponible).
+        // En ese caso se intenta otra vez con precisión normal y más tiempo.
+        if (error.code === 2 || error.code === 3) {
+          navigator.geolocation.getCurrentPosition(
+            ubicacionEncontrada,
+            ubicacionFallida,
+            { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
+          );
+        } else {
+          ubicacionFallida(error);
+        }
       },
       {
         enableHighAccuracy: true,
@@ -369,10 +393,16 @@ export default function MapView({
         {status === "fallback" && !avisoErrorCerrado && (
           <Aviso tono="alerta">
             <span>
-              No pudimos usar tu ubicación.{" "}
+              {codigoErrorUbicacion === 1
+                ? "La ubicación está bloqueada. Revisa que tu navegador tenga permiso de ubicación (en el teléfono, también en los ajustes del sistema) y toca Reintentar. "
+                : "No pudimos usar tu ubicación. "}
               {formAbierto
                 ? "Toca el mapa para marcar el lugar."
                 : "Arrastra el pin azul al lugar del problema."}
+              {/* El número ayuda a saber qué falló cuando alguien nos reporta el problema */}
+              {codigoErrorUbicacion !== null && (
+                <span className="opacity-60"> (código {codigoErrorUbicacion})</span>
+              )}
             </span>
             <button
               type="button"
