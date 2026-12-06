@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ChartColumn, Check, LayoutDashboard, MapPin, Plus, Search } from "lucide-react";
+import { ChartColumn, Check, ClipboardList, LayoutDashboard, MapPin, Plus, Search } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import BloqueUsuario from "./BloqueUsuario";
 import FiltroCategorias from "./FiltroCategorias";
@@ -12,7 +12,7 @@ import FiltroCategorias from "./FiltroCategorias";
 // En lg la fila de filtros es minmax(0,1fr): toma el espacio que sobra y si no alcanza
 // hace scroll por dentro, así "Reportar" y el usuario siempre se ven abajo.
 export default function PanelLateral({ categorias, filtro, onCambiarFiltro, formAbierto, onReportar, oculto }) {
-  const { esAdmin, esFuncionario } = useAuth();
+  const { esAdmin, esFuncionario, esAnonimo } = useAuth();
   // Botón al panel según el rol: admin -> /admin, funcionario -> /funcionario
   let enlacePanel = null;
   if (esAdmin) enlacePanel = { to: "/admin", texto: "Panel de administración" };
@@ -133,6 +133,18 @@ export default function PanelLateral({ categorias, filtro, onCambiarFiltro, form
           <Search className="h-4 w-4" />
           Consultar mi folio
         </Link>
+
+        {/* Quien reportó sin cuenta tiene una sesión anónima: su menú no muestra
+            "Mis reportes" (se ve como sin sesión), así que el enlace va aquí */}
+        {esAnonimo && (
+          <Link
+            to="/mis-reportes"
+            className="mt-2 ml-4 inline-flex items-center gap-1.5 text-sm font-medium text-marca-700 hover:underline lg:ml-0 lg:flex"
+          >
+            <ClipboardList className="h-4 w-4" />
+            Mis reportes
+          </Link>
+        )}
 
         {/* Página pública con cuántos reportes se resuelven y en cuánto tiempo.
             En celular va al lado de "Consultar mi folio"; en escritorio, debajo */}

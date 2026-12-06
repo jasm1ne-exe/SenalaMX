@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, Navigate } from "react-router";
 
 import { supabase } from "../lib/supabaseClient";
@@ -7,6 +7,8 @@ import Boton from "../components/ui/Boton";
 import Campo from "../components/ui/Campo";
 import TarjetaAcceso from "../components/ui/TarjetaAcceso";
 import { claseControl } from "../components/ui/clases";
+import VerificacionInvisible from "../components/VerificacionInvisible";
+import { esErrorCaptcha, esperarPase, MENSAJE_ERROR_VERIFICACION } from "../lib/captcha";
 
 export default function Login() {
   const { user, cargandoPerfil, esFuncionario } = useAuth();
@@ -14,6 +16,8 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
+  // Verificación invisible contra bots (ver VerificacionInvisible.jsx)
+  const verificacionRef = useRef(null);
 
   // Ya con sesión (y perfil cargado): el funcionario va a sus reportes, los demás al mapa
   if (user && !cargandoPerfil) {
@@ -25,19 +29,31 @@ export default function Login() {
     setError(null);
     setEnviando(true);
 
+    let pase;
+    try {
+      pase = await esperarPase(verificacionRef);
+    } catch (err) {
+      console.error(err);
+      setEnviando(false);
+      setError(MENSAJE_ERROR_VERIFICACION);
+      verificacionRef.current?.reset();
+      return;
+    }
+
     const { error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
+      options: { captchaToken: pase ?? undefined },
     });
 
     setEnviando(false);
+    // El pase ya se usó: se pide otro por si hay que volver a intentar
+    verificacionRef.current?.reset();
 
     if (error) {
-      setError(
-        error.message === "Email not confirmed"
-          ? "Primero confirma tu correo con el enlace que te enviamos."
-          : "Correo o contraseña incorrectos."
-      );
+      if (esErrorCaptcha(error)) setError(MENSAJE_ERROR_VERIFICACION);
+      else if (error.message === "Email not confirmed") setError("Primero confirma tu correo con el enlace que te enviamos.");
+      else setError("Correo o contraseña incorrectos.");
     }
     // Si salió bien, AuthProvider recibe SIGNED_IN y <Navigate> redirige
   }
@@ -71,6 +87,10 @@ export default function Login() {
         <Boton type="submit" cargando={enviando}>
           {enviando ? "Entrando..." : "Entrar"}
         </Boton>
+
+        {/* No se ve nada en pantalla */}
+        <VerificacionInvisible ref={verificacionRef} />
+
 
         <p className="text-center text-sm text-slate-600">
           ¿No tienes cuenta? <Link to="/registro" className="font-medium text-marca-700 hover:underline">Regístrate</Link>
