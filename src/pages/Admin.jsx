@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import BandejaSolicitudes from "../components/BandejaSolicitudes";
@@ -8,10 +8,15 @@ import VolverAlMapa from "../components/ui/VolverAlMapa";
 import { cargarReportesAdmin, infoEstado, LISTA_ESTADOS } from "../lib/reportes";
 import { cargarDepartamentos } from "../lib/funcionarios";
 
+// La pestaña de estadísticas usa recharts (pesado), así que se descarga
+// hasta que el admin la abre (igual que /transparencia en App.jsx)
+const EstadisticasAdmin = lazy(() => import("../components/EstadisticasAdmin"));
+
 const PESTANAS = [
   { id: "reportes", texto: "Reportes" },
   { id: "solicitudes", texto: "Solicitudes" },
   { id: "usuarios", texto: "Usuarios" },
+  { id: "estadisticas", texto: "Estadísticas" },
 ];
 
 // Pestaña "Reportes": la lista de siempre, ahora también con filtro por departamento
@@ -134,6 +139,11 @@ export default function Admin() {
         {pestana === "reportes" && <ListaReportes />}
         {pestana === "solicitudes" && <BandejaSolicitudes />}
         {pestana === "usuarios" && <GestionUsuarios />}
+        {pestana === "estadisticas" && (
+          <Suspense fallback={<p className="text-sm text-slate-500">Cargando…</p>}>
+            <EstadisticasAdmin />
+          </Suspense>
+        )}
       </div>
     </div>
   );

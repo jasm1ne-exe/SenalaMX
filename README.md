@@ -21,6 +21,7 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 - Formulario de reporte con categoría, título, descripción y **foto opcional**.
 - Cada reporte recibe un **folio de seguimiento** (por ejemplo `MGD-0007`) que se puede copiar al enviarlo.
 - Página pública `/seguimiento` donde cualquiera, con o sin cuenta, consulta el estado y el historial de su reporte usando el folio.
+- Página pública de **resultados** (`/transparencia`, enlace "Ver resultados" en el mapa) para que la ciudadanía vea que reportar sirve: reportes recibidos y resueltos, tiempo típico de resolución y de primera respuesta, gráfica de los últimos 12 meses, reportes por categoría, mapa de zonas con más reportes y una galería **antes y después** con las fotos de los últimos reportes resueltos. Solo muestra números agrupados; por privacidad, el mapa solo dibuja zonas (cuadros de ~1 km) con 3 reportes o más.
 - Marcadores con el **ícono y color de su categoría** y un indicador de estado (punto oscuro = en revisión o en proceso, palomita verde = resuelto), con leyenda en la versión de escritorio.
 - Filtro de reportes por categoría en el mapa.
 - Página de detalle de cada reporte con su **historial** de cambios. El historial dice quién hizo cada paso, sin mostrar nombres de personas: a qué departamento se asignó (o reasignó), los avances de ese departamento, los mensajes de la administración y, al final, que el departamento envió la evidencia y la administración aprobó el cierre.
@@ -32,10 +33,11 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
   - **Solicitar el cierre** con una **foto** del trabajo terminado como evidencia (obligatoria). Si el admin la aprueba, esa foto se muestra al público como **"Así quedó"** en el detalle del reporte y en `/seguimiento`.
   - **Proponer el rechazo** (duplicado, no procede…) o indicar que **no es de su departamento**.
   - El funcionario nunca cierra un reporte por su cuenta: todo eso queda como solicitud hasta que un admin la aprueba. Si la rechaza, el funcionario ve el motivo y puede mandar otra.
-- **Panel administrativo** (`/admin`) con tres pestañas:
+- **Panel administrativo** (`/admin`) con cuatro pestañas:
   - **Reportes**: lista con filtros por estado y por departamento. En el detalle se reasigna el departamento y se modera el reporte (marcarlo *en revisión* o rechazarlo). Si el reporte no tiene departamento, el admin lo atiende completo: cambia cualquier estado y publica respuestas.
   - **Solicitudes**: bandeja de lo que mandaron los funcionarios, con la foto de evidencia, para aprobar o rechazar.
   - **Usuarios**: buscar cuentas y cambiarles el rol (ciudadano, funcionario o admin) y el departamento.
+  - **Estadísticas**: dónde se atora el trabajo. Reportes abiertos y **rezago** (más de 30 días abiertos), solicitudes por revisar, porcentaje de cierres rechazados, conteo por estado, tabla por departamento (recibidos, resueltos, tiempo típico, abiertos y rezago), los 10 reportes abiertos más antiguos con enlace para atenderlos, y las mismas gráficas de la página pública. Se puede filtrar por periodo (30 días, 90 días, 12 meses o todo).
 - Medidas de seguridad y privacidad: en el mapa público se muestran ubicaciones redondeadas a 3 decimales (100 m aprox.); la foto y la dirección solo se muestran cuando el reporte pasa a *en revisión*, *en proceso* o *resuelto*, y los reportes rechazados no aparecen en el mapa. Además, las imágenes se comprimen al subirse para eliminar los metadatos con información sensible (como el GPS). Las fotos de evidencia de los funcionarios van en un bucket privado y solo las ven admins y funcionarios; la única que se vuelve pública es la del cierre aprobado de un reporte resuelto.
 
 ## Roles
@@ -56,6 +58,7 @@ Los permisos no dependen solo de la interfaz: la base de datos los revisa con Ro
 - [Leaflet](https://leafletjs.com/) y React-Leaflet, con mapas vectoriales de [OpenFreeMap](https://openfreemap.org/) (dibujados con [MapLibre](https://maplibre.org/)) y fotos satelitales de Esri
 - [Supabase](https://supabase.com/) (autenticación, base de datos y almacenamiento de imágenes)
 - React Router
+- [Recharts](https://recharts.org/) (gráficas de estadísticas)
 - browser-image-compression
 - Despliegue en [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) con Wrangler
 
@@ -98,10 +101,11 @@ Otros comandos: `npm run build` (genera la versión final en `dist/`), `npm run 
 
 ```
 src/
-├── pages/        # Pantallas: Inicio (mapa), Login, Registro, Admin, PanelFuncionario, DetalleReporte, Seguimiento...
+├── pages/        # Pantallas: Inicio (mapa), Login, Registro, Admin, PanelFuncionario, DetalleReporte, Seguimiento, Transparencia...
 ├── components/   # Mapa, formularios, marcadores, filtro, historial, solicitudes, usuarios y componentes de UI
+│   └── estadisticas/  # Tarjetas, gráficas, mapa de zonas y antes/después (los usan /transparencia y el admin)
 ├── context/      # Manejo de la sesión del usuario (AuthProvider)
-└── lib/          # Cliente de Supabase y funciones para reportes, fotos y funcionarios
+└── lib/          # Cliente de Supabase y funciones para reportes, fotos, funcionarios y estadísticas
 public/           # Archivos que se copian tal cual (favicon)
 supabase/
 └── migrations/   # Esquema de la base de datos: tablas, vistas, permisos y funciones
@@ -121,10 +125,10 @@ La primera vez pide iniciar sesión en Cloudflare con `npx wrangler login`. Las 
 
 ## Próximos pasos
 
-- Panel admin: contadores por estado, buscador por título y paginación.
+- Panel admin: buscador por título y paginación en la lista de reportes.
 - Notificaciones al ciudadano cuando su reporte cambia de estado, al funcionario cuando le llega un reporte o le responden una solicitud, y al admin cuando hay solicitudes pendientes.
-- Mostrar al ciudadano la foto de evidencia cuando su reporte se resuelve.
-- Estadísticas de reportes por categoría, colonia y departamento (por ejemplo, tiempo promedio de atención).
+- Estadísticas por colonia (hoy se agrupan por zonas de ~1 km; haría falta el mapa de colonias del municipio).
+- Resumen de estadísticas de su departamento en el panel del funcionario.
 
 ## Autor 
 
