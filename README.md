@@ -69,7 +69,7 @@ Los permisos no dependen solo de la interfaz: la base de datos los revisa con Ro
 
    ```bash
    git clone <url-del-repositorio>
-   cd reportes-app
+   cd SenalaMX
    npm install
    ```
 
