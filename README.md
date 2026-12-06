@@ -1,47 +1,113 @@
+<div align="center">
+
+<img src="public/pwa-192x192.png" alt="Logo de SeñalaMX" width="110" />
+
 # SeñalaMX
+
 ### Sistema web de gestión y monitoreo de reportes ciudadanos
+
+[![Ver sitio en vivo](https://img.shields.io/badge/Ver%20sitio%20en%20vivo-1e3fae?style=for-the-badge)](https://senalamx.cnpype.workers.dev/)
+![Estado: desarrollo congelado](https://img.shields.io/badge/estado-congelado-64748b?style=for-the-badge)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-16a34a?style=for-the-badge)](LICENSE)
+
+![React](https://img.shields.io/badge/React%2019-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS%204-0F172A?style=flat-square&logo=tailwindcss&logoColor=38BDF8)
+![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-1C1C1C?style=flat-square&logo=supabase&logoColor=3ECF8E)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)
+
+[Funcionalidades](#-funcionalidades) · [Roles](#-roles) · [Tecnologías](#-tecnologías) · [Correrlo localmente](#-cómo-correrlo-localmente) · [Despliegue](#-despliegue)
+
+</div>
+
+---
 
 Aplicación web para que los habitantes de un municipio reporten problemas de la vía pública (baches, alumbrado, basura, fugas de agua, etc.) marcando el punto exacto en un mapa. Cada reporte se asigna al departamento del ayuntamiento que le corresponde; los funcionarios de ese departamento le dan seguimiento y, para cerrarlo, mandan evidencia que un administrador aprueba.
 
 El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, aunque puede usarse en cualquier municipio.
 
-> Estado: en desarrollo. Ya se pueden crear reportes desde el mapa, consultarlos con su folio, gestionar cuentas, atender reportes por departamento y administrarlo todo desde el panel admin.
+> [!NOTE]
+> **Estado: desarrollo congelado por el momento.** La app sigue en línea y funcionando, pero por ahora no se le están agregando cambios. Ya se pueden crear reportes desde el mapa, consultarlos con su folio, gestionar cuentas, atender reportes por departamento y administrarlo todo desde el panel admin.
 
-## Demo
+## 🔄 Cómo viaja un reporte
 
-- Sitio en vivo: _https://senalamx.cnpype.workers.dev/_
+```mermaid
+flowchart LR
+    A["El ciudadano<br/>marca el problema"] --> B["Se asigna a<br/>su departamento"]
+    B --> C["El funcionario<br/>publica avances"]
+    C --> D["Pide el cierre<br/>con foto"]
+    D --> E{" ¿El admin<br/>lo aprueba?"}
+    E -- Sí --> F["Resuelto:<br/>«Así quedó»"]
+    E -- No --> C
 
+    classDef ciudadano fill:#dbeafe,stroke:#1e3fae,color:#1e3a8a
+    classDef depto fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef admin fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    classDef listo fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class A ciudadano
+    class B,C,D depto
+    class E admin
+    class F listo
+```
 
-## Funcionalidades
+## 🌐 Demo
 
-**Disponibles**
+Sitio en vivo: **[senalamx.cnpype.workers.dev](https://senalamx.cnpype.workers.dev/)**
+
+## ✨ Funcionalidades
+
+Todas estas ya están **disponibles**:
+
+### Mapa y reportes
 
 - Mapa interactivo (Leaflet) con tres mapas base a elegir: **Claro** y **Calles** (OpenFreeMap) y **Satélite** (Esri, el que sale al abrir), centrado en la ubicación del dispositivo, con un punto predeterminado si no se concede el permiso, y botón **GPS** para volver a buscar la ubicación.
 - Marcador que se puede arrastrar (o tocar el mapa) para ajustar la ubicación exacta del problema.
 - Formulario de reporte con categoría, título, descripción y **foto opcional**. Mientras se marca el lugar, avisa si ya hay **reportes abiertos de la misma categoría a menos de 100 m** ("¿Es el mismo problema?"), para evitar duplicados; el aviso no impide enviar el reporte.
 - Cada reporte recibe un **folio de seguimiento** (por ejemplo `MGD-0007`) que se puede copiar al enviarlo.
+- Marcadores con el **ícono y color de su categoría** y un indicador de estado (punto oscuro = en revisión o en proceso, palomita verde = resuelto), con leyenda en la versión de escritorio. Los marcadores muy juntos se **agrupan** en un círculo con el número de reportes; si varios caen en el mismo punto, al tocar el grupo se abren en abanico.
+- Filtro de reportes por categoría en el mapa.
+
+### Seguimiento y transparencia
+
 - Página pública `/seguimiento` donde cualquiera, con o sin cuenta, consulta el estado y el historial de su reporte usando el folio.
 - Página pública de **resultados** (`/transparencia`, enlace "Ver resultados" en el mapa) para que la ciudadanía vea que reportar sirve: reportes recibidos y resueltos, tiempo típico de resolución y de primera respuesta, gráfica de los últimos 12 meses, reportes por categoría, mapa de zonas con más reportes y una galería **antes y después** con las fotos de los últimos reportes resueltos. Solo muestra números agrupados; por privacidad, el mapa solo dibuja zonas (cuadros de ~1 km) con 3 reportes o más.
-- Marcadores con el **ícono y color de su categoría** y un indicador de estado (punto oscuro = en revisión o en proceso, palomita verde = resuelto), con leyenda en la versión de escritorio. Los marcadores muy juntos se **agrupan** en un círculo con el número de reportes; si varios caen en el mismo punto, al tocar el grupo se abren en abanico.
-- Página **Mis reportes** (`/mis-reportes`) para quien tiene cuenta: la lista de sus reportes con su estado (incluidos los rechazados) y enlace al seguimiento de cada uno, sin tener que anotar folios.
-- Filtro de reportes por categoría en el mapa.
 - Página de detalle de cada reporte con su **historial** de cambios. El historial dice quién hizo cada paso, sin mostrar nombres de personas: a qué departamento se asignó (o reasignó), los avances de ese departamento, los mensajes de la administración y, al final, que el departamento envió la evidencia y la administración aprobó el cierre.
+
+### Cuentas
+
 - Registro con confirmación por correo, inicio y cierre de sesión, y recuperación de contraseña.
 - Los reportes se pueden enviar **con o sin cuenta**; si hay sesión, el reporte queda asociado al usuario.
+- Página **Mis reportes** (`/mis-reportes`) para quien tiene cuenta: la lista de sus reportes con su estado (incluidos los rechazados) y enlace al seguimiento de cada uno, sin tener que anotar folios.
+
+### Departamentos y funcionarios
+
 - **Departamentos del ayuntamiento** (Obras Públicas, Alumbrado Público, Limpia, Agua Potable, Vialidad, Parques y Jardines): cada categoría tiene un departamento y el reporte se asigna solo al crearse. Los de la categoría *Otro* los asigna el admin.
 - **Panel del funcionario** (`/funcionario`): lista de los reportes de su departamento, con filtro por estado y aviso de los que esperan aprobación. Desde el detalle del reporte puede:
   - **Publicar un avance**: el reporte pasa a *en proceso* y el ciudadano ve el comentario.
   - **Solicitar el cierre** con una **foto** del trabajo terminado como evidencia (obligatoria). Si el admin la aprueba, esa foto se muestra al público como **"Así quedó"** en el detalle del reporte y en `/seguimiento`.
   - **Proponer el rechazo** (duplicado, no procede…) o indicar que **no es de su departamento**.
   - El funcionario nunca cierra un reporte por su cuenta: todo eso queda como solicitud hasta que un admin la aprueba. Si la rechaza, el funcionario ve el motivo y puede mandar otra.
-- **Panel administrativo** (`/admin`) con cuatro pestañas:
-  - **Reportes**: lista con filtros por estado y por departamento. En el detalle se reasigna el departamento y se modera el reporte (marcarlo *en revisión* o rechazarlo). Si el reporte no tiene departamento, el admin lo atiende completo: cambia cualquier estado y publica respuestas.
-  - **Solicitudes**: bandeja de lo que mandaron los funcionarios, con la foto de evidencia, para aprobar o rechazar.
-  - **Usuarios**: buscar cuentas y cambiarles el rol (ciudadano, funcionario o admin) y el departamento.
-  - **Estadísticas**: dónde se atora el trabajo. Reportes abiertos y **rezago** (más de 30 días abiertos), solicitudes por revisar, porcentaje de cierres rechazados, conteo por estado, tabla por departamento (recibidos, resueltos, tiempo típico, abiertos y rezago), los 10 reportes abiertos más antiguos con enlace para atenderlos, y las mismas gráficas de la página pública. Se puede filtrar por periodo (30 días, 90 días, 12 meses o todo).
-- Medidas de seguridad y privacidad: en el mapa público se muestran ubicaciones redondeadas a 3 decimales (100 m aprox.); la foto y la dirección solo se muestran cuando el reporte pasa a *en revisión*, *en proceso* o *resuelto*, y los reportes rechazados no aparecen en el mapa. Además, las imágenes se comprimen al subirse para eliminar los metadatos con información sensible (como el GPS). Las fotos de evidencia de los funcionarios van en un bucket privado y solo las ven admins y funcionarios; la única que se vuelve pública es la del cierre aprobado de un reporte resuelto.
 
-## Roles
+### Panel administrativo
+
+El panel `/admin` tiene cuatro pestañas:
+
+| Pestaña | Qué se hace ahí |
+| --- | --- |
+| **Reportes** | Lista con filtros por estado y por departamento. En el detalle se reasigna el departamento y se modera el reporte (marcarlo *en revisión* o rechazarlo). Si el reporte no tiene departamento, el admin lo atiende completo: cambia cualquier estado y publica respuestas. |
+| **Solicitudes** | Bandeja de lo que mandaron los funcionarios, con la foto de evidencia, para aprobar o rechazar. |
+| **Usuarios** | Buscar cuentas y cambiarles el rol (ciudadano, funcionario o admin) y el departamento. |
+| **Estadísticas** | Dónde se atora el trabajo. Reportes abiertos y **rezago** (más de 30 días abiertos), solicitudes por revisar, porcentaje de cierres rechazados, conteo por estado, tabla por departamento (recibidos, resueltos, tiempo típico, abiertos y rezago), los 10 reportes abiertos más antiguos con enlace para atenderlos, y las mismas gráficas de la página pública. Se puede filtrar por periodo (30 días, 90 días, 12 meses o todo). |
+
+### Seguridad y privacidad
+
+- En el mapa público se muestran ubicaciones redondeadas a 3 decimales (100 m aprox.).
+- La foto y la dirección solo se muestran cuando el reporte pasa a *en revisión*, *en proceso* o *resuelto*, y los reportes rechazados no aparecen en el mapa.
+- Las imágenes se comprimen al subirse para eliminar los metadatos con información sensible (como el GPS).
+- Las fotos de evidencia de los funcionarios van en un bucket privado y solo las ven admins y funcionarios; la única que se vuelve pública es la del cierre aprobado de un reporte resuelto.
+
+## 👥 Roles
 
 | Rol | Qué puede hacer |
 | --- | --- |
@@ -50,55 +116,67 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 | Funcionario | Ver los reportes de su departamento en `/funcionario`, publicar avances y mandar solicitudes de cierre (con evidencia), rechazo o devolución |
 | Administrador | Entrar al panel `/admin`, reasignar departamentos, aprobar o rechazar las solicitudes de los funcionarios y asignar roles. En los reportes **con departamento** solo modera: marcarlos *en revisión* o rechazarlos; el avance y el cierre son del funcionario. Los reportes **sin departamento** los atiende completos |
 
-Los permisos no dependen solo de la interfaz: la base de datos los revisa con Row Level Security y con funciones de Postgres (`publicar_avance`, `crear_solicitud`, `resolver_solicitud`, `cambiar_rol`...). Por ejemplo, un funcionario no puede marcar un reporte como resuelto ni siquiera desde la consola del navegador.
+> [!TIP]
+> Los permisos no dependen solo de la interfaz: la base de datos los revisa con Row Level Security y con funciones de Postgres (`publicar_avance`, `crear_solicitud`, `resolver_solicitud`, `cambiar_rol`...). Por ejemplo, un funcionario no puede marcar un reporte como resuelto ni siquiera desde la consola del navegador.
 
-## Tecnologías
+## 🧰 Tecnologías
 
-- [React 19](https://react.dev/) + [Vite](https://vite.dev/)
-- [Tailwind CSS 4](https://tailwindcss.com/)
-- [Leaflet](https://leafletjs.com/) y React-Leaflet, con mapas vectoriales de [OpenFreeMap](https://openfreemap.org/) (dibujados con [MapLibre](https://maplibre.org/)) y fotos satelitales de Esri; los marcadores se agrupan con Leaflet.markercluster
-- [Supabase](https://supabase.com/) (autenticación, base de datos y almacenamiento de imágenes)
-- React Router
-- [Recharts](https://recharts.org/) (gráficas de estadísticas)
-- browser-image-compression
-- Despliegue en [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) con Wrangler
+| Tecnología | Para qué se usa |
+| --- | --- |
+| [React 19](https://react.dev/) + [Vite](https://vite.dev/) | La aplicación y su compilación |
+| [Tailwind CSS 4](https://tailwindcss.com/) | Estilos |
+| [Leaflet](https://leafletjs.com/) y React-Leaflet | Mapas vectoriales de [OpenFreeMap](https://openfreemap.org/) (dibujados con [MapLibre](https://maplibre.org/)) y fotos satelitales de Esri; los marcadores se agrupan con Leaflet.markercluster |
+| [Supabase](https://supabase.com/) | Autenticación, base de datos y almacenamiento de imágenes |
+| React Router | Las páginas de la app |
+| [Recharts](https://recharts.org/) | Gráficas de estadísticas |
+| browser-image-compression | Comprimir las fotos |
+| [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) con Wrangler | Despliegue |
 
-## Cómo correrlo localmente
+## 💻 Cómo correrlo localmente
 
-1. Clona el repositorio e instala las dependencias:
+**1. Clona el repositorio e instala las dependencias:**
 
-   ```bash
-   git clone <url-del-repositorio>
-   cd SenalaMX
-   npm install
-   ```
+```bash
+git clone <url-del-repositorio>
+cd SenalaMX
+npm install
+```
 
-2. Crea un archivo `.env.local` en la raíz con tus datos de Supabase:
+**2. Crea un archivo `.env.local` en la raíz con tus datos de Supabase:**
 
-   ```env
-   VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=tu-clave-publica
-   ```
+```env
+VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=tu-clave-publica
+```
 
-3. Prepara la base de datos: en Supabase › SQL Editor ejecuta, **uno por uno y en orden**, los archivos de `supabase/migrations/` (el nombre empieza con la fecha). `20261203000000_rol_funcionario.sql` tiene que ir solo, antes de `20261203000001_departamentos_y_solicitudes.sql`, porque Postgres no deja usar un valor nuevo de un enum en la misma ejecución en que se crea.
+**3. Prepara la base de datos:** en Supabase › SQL Editor ejecuta, **uno por uno y en orden**, los archivos de `supabase/migrations/` (el nombre empieza con la fecha).
 
-4. Crea el primer admin: regístrate en la app y luego ejecuta en el SQL Editor:
+> [!WARNING]
+> `20261203000000_rol_funcionario.sql` tiene que ir solo, antes de `20261203000001_departamentos_y_solicitudes.sql`, porque Postgres no deja usar un valor nuevo de un enum en la misma ejecución en que se crea.
 
-   ```sql
-   update public.perfiles set rol = 'admin' where id = '<uuid del usuario>';
-   ```
+**4. Crea el primer admin:** regístrate en la app y luego ejecuta en el SQL Editor:
 
-   Los demás roles (admins y funcionarios) ya se pueden asignar desde la pestaña **Usuarios** del panel.
+```sql
+update public.perfiles set rol = 'admin' where id = '<uuid del usuario>';
+```
 
-5. Inicia el servidor de desarrollo:
+Los demás roles (admins y funcionarios) ya se pueden asignar desde la pestaña **Usuarios** del panel.
 
-   ```bash
-   npm run dev
-   ```
+**5. Inicia el servidor de desarrollo:**
 
-Otros comandos: `npm run build` (genera la versión final en `dist/`), `npm run preview` y `npm run lint`.
+```bash
+npm run dev
+```
 
-## Estructura del proyecto
+Otros comandos:
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run build` | Genera la versión final en `dist/` |
+| `npm run preview` | Sirve la versión de `dist/` para probarla |
+| `npm run lint` | Revisa el código con el linter |
+
+## 📁 Estructura del proyecto
 
 ```
 src/
@@ -112,7 +190,7 @@ supabase/
 └── migrations/   # Esquema de la base de datos: tablas, vistas, permisos y funciones
 ```
 
-## Despliegue
+## 🚀 Despliegue
 
 El proyecto se publica en Cloudflare (Workers con archivos estáticos, configurado en `wrangler.jsonc`):
 
@@ -122,19 +200,28 @@ npm run deploy   # = vite build && wrangler deploy
 
 La primera vez pide iniciar sesión en Cloudflare con `npx wrangler login`. Las variables de Supabase se toman del `.env.local` al compilar, porque Vite las mete en el código final.
 
-**Importante:** si un cambio trae migraciones nuevas, aplícalas en Supabase **antes** de publicar. La app nueva puede pedir columnas o funciones que todavía no existen.
+> [!IMPORTANT]
+> Si un cambio trae migraciones nuevas, aplícalas en Supabase **antes** de publicar. La app nueva puede pedir columnas o funciones que todavía no existen.
 
-## Próximos pasos
+## 🧭 Próximos pasos
 
-- Panel admin: buscador por título y paginación en la lista de reportes.
-- Notificaciones al ciudadano cuando su reporte cambia de estado, al funcionario cuando le llega un reporte o le responden una solicitud, y al admin cuando hay solicitudes pendientes.
-- Estadísticas por colonia (hoy se agrupan por zonas de ~1 km; haría falta el mapa de colonias del municipio).
-- Resumen de estadísticas de su departamento en el panel del funcionario.
+El desarrollo está **congelado por el momento**, así que estas ideas quedan pendientes para cuando se retome:
 
-## Autor 
+- [ ] Panel admin: buscador por título y paginación en la lista de reportes.
+- [ ] Notificaciones al ciudadano cuando su reporte cambia de estado, al funcionario cuando le llega un reporte o le responden una solicitud, y al admin cuando hay solicitudes pendientes.
+- [ ] Estadísticas por colonia (hoy se agrupan por zonas de ~1 km; haría falta el mapa de colonias del municipio).
+- [ ] Resumen de estadísticas de su departamento en el panel del funcionario.
 
-Hecho por Jasmine.
+---
 
-## Licencia
+<div align="center">
+
+### Autor
+
+Hecho por **Jasmine**
+
+### Licencia
 
 Este proyecto usa la licencia [MIT](LICENSE).
+
+</div>
