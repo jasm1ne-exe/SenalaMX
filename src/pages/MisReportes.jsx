@@ -7,17 +7,19 @@ import VolverAlMapa from "../components/ui/VolverAlMapa";
 import { useAuth } from "../context/useAuth";
 import { cargarMisReportes } from "../lib/reportes";
 
-// Página "Mis reportes": la lista de los reportes que el usuario hizo con su
-// cuenta, para que no dependa de tener anotado el folio.
+// Página "Mis reportes": la lista de los reportes que hizo esta sesión, para
+// que no dependa de tener anotado el folio. Sirve con cuenta real y también
+// con la sesión anónima que se crea al reportar sin cuenta (en ese caso los
+// reportes solo se ven desde este navegador).
 export default function MisReportes() {
-  const { user } = useAuth();
+  const { idSesion, esAnonimo } = useAuth();
   const [reportes, setReportes] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
     let cancelado = false;
-    cargarMisReportes(user.id).then(({ data, error }) => {
+    cargarMisReportes(idSesion).then(({ data, error }) => {
       if (cancelado) return;
       if (error) {
         console.error(error);
@@ -29,7 +31,7 @@ export default function MisReportes() {
     return () => {
       cancelado = true;
     };
-  }, [user.id]);
+  }, [idSesion]);
 
   // Resumen de arriba: cuántos hay y cuántos ya se resolvieron
   let resueltos = 0;
@@ -51,6 +53,22 @@ export default function MisReportes() {
             </p>
           )}
         </div>
+
+        {/* Sin cuenta: avisar que estos reportes viven en este navegador */}
+        {esAnonimo && (
+          <div className="rounded-xl bg-marca-50 p-3 text-sm text-slate-700">
+            <p>
+              Estos reportes están guardados <b>en este navegador</b>. Si cambias de dispositivo o borras los datos
+              del navegador, consúltalos con su folio.
+            </p>
+            <p className="mt-1">
+              <Link to="/registro" className="font-medium text-marca-700 hover:underline">
+                Crea una cuenta
+              </Link>{" "}
+              para ver tus próximos reportes desde cualquier dispositivo.
+            </p>
+          </div>
+        )}
 
         {error && (
           <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
@@ -100,14 +118,17 @@ export default function MisReportes() {
           </ul>
         )}
 
-        {/* Los reportes sin sesión no tienen usuario_id, por eso no salen aquí */}
-        <p className="text-xs text-slate-500">
-          Los reportes que enviaste sin iniciar sesión no aparecen aquí. Puedes consultarlos con su folio en{" "}
-          <Link to="/seguimiento" className="font-medium text-marca-700 hover:underline">
-            Consultar mi folio
-          </Link>
-          .
-        </p>
+        {/* Con cuenta: los reportes que hizo antes sin iniciar sesión quedaron
+            ligados a otra sesión (anónima o ninguna), por eso no salen aquí */}
+        {!esAnonimo && (
+          <p className="text-xs text-slate-500">
+            Los reportes que enviaste sin iniciar sesión no aparecen aquí. Puedes consultarlos con su folio en{" "}
+            <Link to="/seguimiento" className="font-medium text-marca-700 hover:underline">
+              Consultar mi folio
+            </Link>
+            .
+          </p>
+        )}
       </div>
     </div>
   );

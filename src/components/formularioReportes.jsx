@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Send, X } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import { buscarReportesCercanos, COLUMNAS_REPORTE } from "../lib/reportes";
 import AvisoDuplicados from "./AvisoDuplicados";
+import VerificacionInvisible from "./VerificacionInvisible";
+import { useAuth } from "../context/useAuth";
+import { crearSesionAnonima, esperarPase } from "../lib/captcha";
 import { subirFoto, validarFoto } from "../lib/fotos";
 import Boton from "./ui/Boton";
 import Campo from "./ui/Campo";
@@ -28,6 +31,16 @@ export default function FormularioReporte({
   const [enviando, setEnviando] = useState(false);
   // { archivo, preview } o null
   const [foto, setFoto] = useState(null);
+
+  // Protección contra spam: para reportar hace falta una sesión (cuenta real
+  // o anónima). Si no hay ninguna, al abrir el formulario se monta la
+  // verificación invisible, que consigue el pase mientras la persona escribe.
+  // Al enviar, con ese pase se crea la sesión anónima.
+  const { idSesion, cargando: cargandoSesion } = useAuth();
+  const faltaSesion = !cargandoSesion && !idSesion;
+  const verificacionRef = useRef(null);
+  // true si Cloudflare no pudo verificar el navegador (ej. bloqueador de anuncios)
+  const [errorVerificacion, setErrorVerificacion] = useState(false);
 
   // Mientras no se elija otra, se usa la primera categoría
   const categoriaElegida =
@@ -115,6 +128,37 @@ export default function FormularioReporte({
 
     setAlerta(null);
 
+    // Primera vez que reporta sin cuenta: se crea la sesión anónima
+    if (faltaSesion) {
+      setEnviando("verificando");
+      let pase;
+      try {
+        pase = await esperarPase(verificacionRef);
+      } catch (err) {
+        console.error(err);
+        setEnviando(false);
+        setAlerta({
+          tipo: "error",
+          mensaje:
+            "No pudimos verificar tu navegador. Si usas un bloqueador de anuncios, desactívalo para este sitio y vuelve a intentar.",
+        });
+        verificacionRef.current?.reset();
+        return;
+      }
+
+      const { error: errorSesion } = await crearSesionAnonima(pase);
+      if (errorSesion) {
+        console.error(errorSesion);
+        setEnviando(false);
+        setAlerta({ tipo: "error", mensaje: "No pudimos verificar tu navegador. Intenta de nuevo." });
+        // Cada pase sirve una vez: se pide otro para el siguiente intento
+        verificacionRef.current?.reset();
+        return;
+      }
+      // Listo: el cliente de Supabase ya trae la sesión y la subida de la
+      // foto y el insert de abajo van con ella
+    }
+
     let fotoPath = null;
     if (foto) {
       setEnviando("foto");
@@ -124,9 +168,12 @@ export default function FormularioReporte({
       } catch (err) {
         console.error(err);
         setEnviando(false);
+        // Una causa posible es el límite de 10 fotos por hora (no se puede
+        // distinguir de otros errores, por eso el mensaje menciona las dos)
         setAlerta({
           tipo: "error",
-          mensaje: "No se pudo subir la foto. Intenta de nuevo.",
+          mensaje:
+            "No se pudo subir la foto. Intenta de nuevo; si ya subiste muchas fotos en la última hora, espera un rato.",
         });
         return;
       }
@@ -153,9 +200,13 @@ export default function FormularioReporte({
     if (error) {
       console.error(error);
       setEnviando(false);
+      // El trigger limitar_reportes avisa con "limite_reportes" (10 por hora)
+      const porLimite = error.message?.includes("limite_reportes");
       setAlerta({
         tipo: "error",
-        mensaje: "No se pudo enviar el reporte. Intenta de nuevo.",
+        mensaje: porLimite
+          ? "Enviaste muchos reportes en poco tiempo. Espera un rato e intenta de nuevo."
+          : "No se pudo enviar el reporte. Intenta de nuevo.",
       });
       return;
     }
@@ -180,9 +231,17 @@ export default function FormularioReporte({
     else onCerrar?.();
   }
 
-  const aviso = alerta ?? (errorCategorias
-    ? { tipo: "error", mensaje: "No se pudieron cargar las categorías." }
-    : null);
+  let aviso = alerta;
+  if (!aviso && errorCategorias) {
+    aviso = { tipo: "error", mensaje: "No se pudieron cargar las categorías." };
+  }
+  if (!aviso && errorVerificacion && faltaSesion) {
+    aviso = {
+      tipo: "error",
+      mensaje:
+        "No pudimos verificar tu navegador. Si usas un bloqueador de anuncios, desactívalo para este sitio y recarga la página.",
+    };
+  }
 
   return (
     // El contenedor cubre el área del mapa (no toda la pantalla) y pega la tarjeta abajo.
@@ -308,13 +367,24 @@ export default function FormularioReporte({
               cargando={Boolean(enviando)}
               disabled={cargandoCategorias}
             >
-              {enviando === "foto"
-                ? "Subiendo foto..."
-                : enviando
-                  ? "Enviando..."
-                  : "Enviar reporte"}
+              {enviando === "verificando"
+                ? "Verificando..."
+                : enviando === "foto"
+                  ? "Subiendo foto..."
+                  : enviando
+                    ? "Enviando..."
+                    : "Enviar reporte"}
             </Boton>
           </div>
+
+          {/* No se ve nada en pantalla. Solo se monta con el formulario abierto y
+              sin sesión; cuando ya hay sesión (anónima o cuenta) desaparece */}
+          {abierto && faltaSesion && (
+            <VerificacionInvisible
+              ref={verificacionRef}
+              onError={() => setErrorVerificacion(true)}
+            />
+          )}
         </form>
       </div>
     </div>
