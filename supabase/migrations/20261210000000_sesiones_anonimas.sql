@@ -1,3 +1,6 @@
+-- NOTA: esta migración se deshizo con 20261212000000_quitar_antispam.sql
+-- (el anti-spam se retomará después). Si instalas desde cero, aplica todas
+-- en orden y la de quitar_antispam las deja sin efecto.
 -- =====================================================================
 -- Sesiones anónimas, parte 1: que no ensucien perfiles ni la lista de usuarios
 --

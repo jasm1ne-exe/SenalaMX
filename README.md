@@ -23,7 +23,7 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 - Página pública `/seguimiento` donde cualquiera, con o sin cuenta, consulta el estado y el historial de su reporte usando el folio.
 - Página pública de **resultados** (`/transparencia`, enlace "Ver resultados" en el mapa) para que la ciudadanía vea que reportar sirve: reportes recibidos y resueltos, tiempo típico de resolución y de primera respuesta, gráfica de los últimos 12 meses, reportes por categoría, mapa de zonas con más reportes y una galería **antes y después** con las fotos de los últimos reportes resueltos. Solo muestra números agrupados; por privacidad, el mapa solo dibuja zonas (cuadros de ~1 km) con 3 reportes o más.
 - Marcadores con el **ícono y color de su categoría** y un indicador de estado (punto oscuro = en revisión o en proceso, palomita verde = resuelto), con leyenda en la versión de escritorio. Los marcadores muy juntos se **agrupan** en un círculo con el número de reportes; si varios caen en el mismo punto, al tocar el grupo se abren en abanico.
-- Página **Mis reportes** (`/mis-reportes`): la lista de los reportes de la persona con su estado (incluidos los rechazados) y enlace al seguimiento de cada uno, sin tener que anotar folios. Con cuenta se ve desde cualquier dispositivo; quien reporta sin cuenta la ve desde el mismo navegador.
+- Página **Mis reportes** (`/mis-reportes`) para quien tiene cuenta: la lista de sus reportes con su estado (incluidos los rechazados) y enlace al seguimiento de cada uno, sin tener que anotar folios.
 - Filtro de reportes por categoría en el mapa.
 - Página de detalle de cada reporte con su **historial** de cambios. El historial dice quién hizo cada paso, sin mostrar nombres de personas: a qué departamento se asignó (o reasignó), los avances de ese departamento, los mensajes de la administración y, al final, que el departamento envió la evidencia y la administración aprobó el cierre.
 - Registro con confirmación por correo, inicio y cierre de sesión, y recuperación de contraseña.
@@ -40,7 +40,6 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
   - **Usuarios**: buscar cuentas y cambiarles el rol (ciudadano, funcionario o admin) y el departamento.
   - **Estadísticas**: dónde se atora el trabajo. Reportes abiertos y **rezago** (más de 30 días abiertos), solicitudes por revisar, porcentaje de cierres rechazados, conteo por estado, tabla por departamento (recibidos, resueltos, tiempo típico, abiertos y rezago), los 10 reportes abiertos más antiguos con enlace para atenderlos, y las mismas gráficas de la página pública. Se puede filtrar por periodo (30 días, 90 días, 12 meses o todo).
 - Medidas de seguridad y privacidad: en el mapa público se muestran ubicaciones redondeadas a 3 decimales (100 m aprox.); la foto y la dirección solo se muestran cuando el reporte pasa a *en revisión*, *en proceso* o *resuelto*, y los reportes rechazados no aparecen en el mapa. Además, las imágenes se comprimen al subirse para eliminar los metadatos con información sensible (como el GPS). Las fotos de evidencia de los funcionarios van en un bucket privado y solo las ven admins y funcionarios; la única que se vuelve pública es la del cierre aprobado de un reporte resuelto.
-- **Protección contra spam sin molestar al usuario:** un captcha invisible de Cloudflare Turnstile (no se ve nada en pantalla) protege el envío de reportes, el login, el registro y la recuperación de contraseña. Quien reporta sin cuenta recibe en segundo plano una sesión anónima de Supabase; sin sesión no se pueden crear reportes ni subir fotos, y cada sesión tiene un límite de 10 reportes y 10 fotos por hora.
 
 ## Roles
 
@@ -62,7 +61,6 @@ Los permisos no dependen solo de la interfaz: la base de datos los revisa con Ro
 - React Router
 - [Recharts](https://recharts.org/) (gráficas de estadísticas)
 - browser-image-compression
-- [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) (captcha invisible) con @marsidev/react-turnstile
 - Despliegue en [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) con Wrangler
 
 ## Cómo correrlo localmente
@@ -80,14 +78,9 @@ Los permisos no dependen solo de la interfaz: la base de datos los revisa con Ro
    ```env
    VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
    VITE_SUPABASE_PUBLISHABLE_KEY=tu-clave-publica
-   VITE_TURNSTILE_SITE_KEY=site-key-de-turnstile
    ```
 
 3. Prepara la base de datos: en Supabase › SQL Editor ejecuta, **uno por uno y en orden**, los archivos de `supabase/migrations/` (el nombre empieza con la fecha). `20261203000000_rol_funcionario.sql` tiene que ir solo, antes de `20261203000001_departamentos_y_solicitudes.sql`, porque Postgres no deja usar un valor nuevo de un enum en la misma ejecución en que se crea.
-
-   Para la protección contra spam:
-   - En Cloudflare › Turnstile crea un widget en modo **Invisible** con los dominios `localhost` y el de tu sitio. La **Site Key** va en `.env.local` (`VITE_TURNSTILE_SITE_KEY`).
-   - En Supabase › Authentication activa **Allow anonymous sign-ins** y, en **Attack Protection**, activa el captcha con Turnstile pegando la **Secret Key** (nunca va en el código).
 
 4. Crea el primer admin: regístrate en la app y luego ejecuta en el SQL Editor:
 
