@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Check, LayoutDashboard, MapPin, Plus, Search } from "lucide-react";
+import { ChartColumn, Check, LayoutDashboard, MapPin, Plus, Search } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import BloqueUsuario from "./BloqueUsuario";
 import FiltroCategorias from "./FiltroCategorias";
@@ -125,6 +125,16 @@ export default function PanelLateral({ categorias, filtro, onCambiarFiltro, form
         >
           <Search className="h-4 w-4" />
           Consultar mi folio
+        </Link>
+
+        {/* Página pública con cuántos reportes se resuelven y en cuánto tiempo.
+            En celular va al lado de "Consultar mi folio"; en escritorio, debajo */}
+        <Link
+          to="/transparencia"
+          className="mt-2 ml-4 inline-flex items-center gap-1.5 text-sm font-medium text-marca-700 hover:underline lg:ml-0 lg:flex"
+        >
+          <ChartColumn className="h-4 w-4" />
+          Ver resultados
         </Link>
       </div>
 
