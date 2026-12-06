@@ -115,6 +115,13 @@ export default function PanelLateral({ categorias, filtro, onCambiarFiltro, form
               </span>
               Resuelto
             </div>
+            {/* Copia pequeña del ícono de grupo de GrupoMarcadores.jsx */}
+            <div className="flex items-center gap-3">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-white bg-marca-600 text-[9px] font-bold text-white shadow">
+                3
+              </span>
+              Varios reportes juntos (tócalo)
+            </div>
           </div>
         </div>
 

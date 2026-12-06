@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { ImagePlus, Send, X } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
-import { COLUMNAS_REPORTE } from "../lib/reportes";
+import { buscarReportesCercanos, COLUMNAS_REPORTE } from "../lib/reportes";
+import AvisoDuplicados from "./AvisoDuplicados";
 import { subirFoto, validarFoto } from "../lib/fotos";
 import Boton from "./ui/Boton";
 import Campo from "./ui/Campo";
@@ -31,6 +32,41 @@ export default function FormularioReporte({
   // Mientras no se elija otra, se usa la primera categoría
   const categoriaElegida =
     categoriaId || (categorias.length > 0 ? String(categorias[0].id) : "");
+
+  // Reportes abiertos parecidos cerca del pin (posibles duplicados)
+  const [cercanos, setCercanos] = useState([]);
+  const lat = position[0];
+  const lng = position[1];
+
+  // Cada vez que se mueve el pin o se cambia la categoría se buscan reportes
+  // parecidos a menos de 100 m. Para no hacer una consulta por cada
+  // movimiento al arrastrar el pin, se espera medio segundo: si el pin se
+  // vuelve a mover antes, el return cancela el temporizador anterior y
+  // empieza otro. Así solo se consulta cuando el pin se queda quieto.
+  useEffect(() => {
+    if (!abierto || !categoriaElegida) return;
+    let cancelado = false;
+    const temporizador = setTimeout(() => {
+      buscarReportesCercanos(lat, lng, Number(categoriaElegida)).then(({ data, error }) => {
+        if (cancelado) return;
+        if (error) {
+          // Si falla no pasa nada grave: solo no se muestra el aviso
+          console.error(error);
+          setCercanos([]);
+          return;
+        }
+        setCercanos(data ?? []);
+      });
+    }, 500);
+    return () => {
+      cancelado = true;
+      clearTimeout(temporizador);
+    };
+  }, [abierto, lat, lng, categoriaElegida]);
+
+  // Al cambiar de categoría, mientras llega la búsqueda nueva, no se muestran
+  // los de la categoría anterior
+  const duplicados = cercanos.filter((r) => String(r.categoria_id) === categoriaElegida);
 
   // Libera la URL de la vista previa al cambiar de foto o al desmontar
   useEffect(() => {
@@ -136,6 +172,7 @@ export default function FormularioReporte({
     setTitulo("");
     setDescripcion("");
     setFoto(null);
+    setCercanos([]);
 
     // El mapa cierra el formulario y avisa que se envió.
     // El reporte ya se guardó; si no se pudo leer, solo no se dibuja el marcador.
@@ -191,6 +228,9 @@ export default function FormularioReporte({
               ))}
             </select>
           </Campo>
+
+          {/* Va antes del título para que lo vea antes de ponerse a escribir */}
+          <AvisoDuplicados reportes={duplicados} />
 
           <Campo id="titulo" etiqueta="Título" contador={`${titulo.length}/120`}>
             <input

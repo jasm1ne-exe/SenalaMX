@@ -18,11 +18,12 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 
 - Mapa interactivo (Leaflet) con tres mapas base a elegir: **Claro** y **Calles** (OpenFreeMap) y **Satélite** (Esri, el que sale al abrir), centrado en la ubicación del dispositivo, con un punto predeterminado si no se concede el permiso, y botón **GPS** para volver a buscar la ubicación.
 - Marcador que se puede arrastrar (o tocar el mapa) para ajustar la ubicación exacta del problema.
-- Formulario de reporte con categoría, título, descripción y **foto opcional**.
+- Formulario de reporte con categoría, título, descripción y **foto opcional**. Mientras se marca el lugar, avisa si ya hay **reportes abiertos de la misma categoría a menos de 100 m** ("¿Es el mismo problema?"), para evitar duplicados; el aviso no impide enviar el reporte.
 - Cada reporte recibe un **folio de seguimiento** (por ejemplo `MGD-0007`) que se puede copiar al enviarlo.
 - Página pública `/seguimiento` donde cualquiera, con o sin cuenta, consulta el estado y el historial de su reporte usando el folio.
 - Página pública de **resultados** (`/transparencia`, enlace "Ver resultados" en el mapa) para que la ciudadanía vea que reportar sirve: reportes recibidos y resueltos, tiempo típico de resolución y de primera respuesta, gráfica de los últimos 12 meses, reportes por categoría, mapa de zonas con más reportes y una galería **antes y después** con las fotos de los últimos reportes resueltos. Solo muestra números agrupados; por privacidad, el mapa solo dibuja zonas (cuadros de ~1 km) con 3 reportes o más.
-- Marcadores con el **ícono y color de su categoría** y un indicador de estado (punto oscuro = en revisión o en proceso, palomita verde = resuelto), con leyenda en la versión de escritorio.
+- Marcadores con el **ícono y color de su categoría** y un indicador de estado (punto oscuro = en revisión o en proceso, palomita verde = resuelto), con leyenda en la versión de escritorio. Los marcadores muy juntos se **agrupan** en un círculo con el número de reportes; si varios caen en el mismo punto, al tocar el grupo se abren en abanico.
+- Página **Mis reportes** (`/mis-reportes`) para quien tiene cuenta: la lista de sus reportes con su estado (incluidos los rechazados) y enlace al seguimiento de cada uno, sin tener que anotar folios.
 - Filtro de reportes por categoría en el mapa.
 - Página de detalle de cada reporte con su **historial** de cambios. El historial dice quién hizo cada paso, sin mostrar nombres de personas: a qué departamento se asignó (o reasignó), los avances de ese departamento, los mensajes de la administración y, al final, que el departamento envió la evidencia y la administración aprobó el cierre.
 - Registro con confirmación por correo, inicio y cierre de sesión, y recuperación de contraseña.
@@ -45,7 +46,7 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 | Rol | Qué puede hacer |
 | --- | --- |
 | Ciudadano sin cuenta | Ver el mapa, enviar reportes y consultar su folio |
-| Ciudadano con cuenta | Lo anterior, y sus reportes quedan ligados a su cuenta |
+| Ciudadano con cuenta | Lo anterior, y sus reportes quedan ligados a su cuenta y los ve todos en **Mis reportes** |
 | Funcionario | Ver los reportes de su departamento en `/funcionario`, publicar avances y mandar solicitudes de cierre (con evidencia), rechazo o devolución |
 | Administrador | Entrar al panel `/admin`, reasignar departamentos, aprobar o rechazar las solicitudes de los funcionarios y asignar roles. En los reportes **con departamento** solo modera: marcarlos *en revisión* o rechazarlos; el avance y el cierre son del funcionario. Los reportes **sin departamento** los atiende completos |
 
@@ -55,7 +56,7 @@ Los permisos no dependen solo de la interfaz: la base de datos los revisa con Ro
 
 - [React 19](https://react.dev/) + [Vite](https://vite.dev/)
 - [Tailwind CSS 4](https://tailwindcss.com/)
-- [Leaflet](https://leafletjs.com/) y React-Leaflet, con mapas vectoriales de [OpenFreeMap](https://openfreemap.org/) (dibujados con [MapLibre](https://maplibre.org/)) y fotos satelitales de Esri
+- [Leaflet](https://leafletjs.com/) y React-Leaflet, con mapas vectoriales de [OpenFreeMap](https://openfreemap.org/) (dibujados con [MapLibre](https://maplibre.org/)) y fotos satelitales de Esri; los marcadores se agrupan con Leaflet.markercluster
 - [Supabase](https://supabase.com/) (autenticación, base de datos y almacenamiento de imágenes)
 - React Router
 - [Recharts](https://recharts.org/) (gráficas de estadísticas)
@@ -101,7 +102,7 @@ Otros comandos: `npm run build` (genera la versión final en `dist/`), `npm run 
 
 ```
 src/
-├── pages/        # Pantallas: Inicio (mapa), Login, Registro, Admin, PanelFuncionario, DetalleReporte, Seguimiento, Transparencia...
+├── pages/        # Pantallas: Inicio (mapa), Login, Registro, Admin, PanelFuncionario, DetalleReporte, Seguimiento, MisReportes, Transparencia...
 ├── components/   # Mapa, formularios, marcadores, filtro, historial, solicitudes, usuarios y componentes de UI
 │   └── estadisticas/  # Tarjetas, gráficas, mapa de zonas y antes/después (los usan /transparencia y el admin)
 ├── context/      # Manejo de la sesión del usuario (AuthProvider)

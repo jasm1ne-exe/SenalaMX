@@ -13,6 +13,8 @@ import Admin from "./pages/Admin";
 import Seguimiento from "./pages/Seguimiento";
 import RutaFuncionario from "./components/RutaFuncionario";
 import PanelFuncionario from "./pages/PanelFuncionario";
+import RutaSesion from "./components/RutaSesion";
+import MisReportes from "./pages/MisReportes";
 
 // Carga bajo demanda: esta página usa recharts, que es pesado. Con lazy() su
 // código se separa en otro archivo y el navegador solo lo descarga cuando
@@ -48,6 +50,7 @@ export default function App() {
               </Suspense>
             }
           />
+          <Route path="/mis-reportes" element={<RutaSesion><MisReportes /></RutaSesion>} />
           <Route path="/admin" element={<RutaAdmin><Admin /></RutaAdmin>} />
           <Route path="/funcionario" element={<RutaFuncionario><PanelFuncionario /></RutaFuncionario>} />
         </Routes>
