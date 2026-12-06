@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Link, Navigate } from "react-router";
 
 import { supabase } from "../lib/supabaseClient";
@@ -7,12 +7,8 @@ import Boton from "../components/ui/Boton";
 import Campo from "../components/ui/Campo";
 import TarjetaAcceso from "../components/ui/TarjetaAcceso";
 import { claseControl } from "../components/ui/clases";
-import VerificacionInvisible from "../components/VerificacionInvisible";
-import { esErrorCaptcha, esperarPase, MENSAJE_ERROR_VERIFICACION } from "../lib/captcha";
 
 export default function Registro() {
-  // Verificación invisible contra bots (ver VerificacionInvisible.jsx)
-  const verificacionRef = useRef(null);
   const { user } = useAuth();
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
@@ -35,35 +31,23 @@ export default function Registro() {
 
     setEnviando(true);
 
-    let pase;
-    try {
-      pase = await esperarPase(verificacionRef);
-    } catch (err) {
-      console.error(err);
-      setEnviando(false);
-      setError(MENSAJE_ERROR_VERIFICACION);
-      verificacionRef.current?.reset();
-      return;
-    }
-
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
       options: {
         data: { nombre: nombre.trim() },
         emailRedirectTo: window.location.origin + import.meta.env.BASE_URL,
-        captchaToken: pase ?? undefined,
       },
     });
 
     setEnviando(false);
-    // El pase ya se usó: se pide otro por si hay que volver a intentar
-    verificacionRef.current?.reset();
 
     if (error) {
-      if (esErrorCaptcha(error)) setError(MENSAJE_ERROR_VERIFICACION);
-      else if (error.message === "User already registered") setError("Ya existe una cuenta con ese correo.");
-      else setError("No se pudo crear la cuenta. Intenta de nuevo.");
+      setError(
+        error.message === "User already registered"
+          ? "Ya existe una cuenta con ese correo."
+          : "No se pudo crear la cuenta. Intenta de nuevo."
+      );
       return;
     }
 
@@ -114,9 +98,6 @@ export default function Registro() {
         <Boton type="submit" cargando={enviando}>
           {enviando ? "Creando cuenta..." : "Registrarme"}
         </Boton>
-
-        {/* No se ve nada en pantalla */}
-        <VerificacionInvisible ref={verificacionRef} />
 
         <p className="text-center text-sm text-slate-600">
           ¿Ya tienes cuenta? <Link to="/login" className="font-medium text-marca-700 hover:underline">Inicia sesión</Link>

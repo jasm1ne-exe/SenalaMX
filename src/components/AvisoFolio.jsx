@@ -81,10 +81,9 @@ export default function AvisoFolio({ folio, onCerrar }) {
         Ver seguimiento
       </Link>
 
-      {/* Con cuenta: el reporte ya quedó en su lista.
-          Sin cuenta: el reporte quedó en la sesión anónima de este navegador.
-          Se le invita a registrarse para los siguientes (por eso dice "próximos":
-          este reporte no pasa a la cuenta nueva). */}
+      {/* Con sesión: el reporte ya quedó en su lista.
+          Sin sesión: este reporte no se liga a ninguna cuenta (por eso dice
+          "próximos"), pero se le invita a registrarse para los siguientes. */}
       {user ? (
         <p className="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-600">
           También lo verás en{" "}
@@ -95,15 +94,10 @@ export default function AvisoFolio({ folio, onCerrar }) {
         </p>
       ) : (
         <p className="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-600">
-          Lo verás en{" "}
-          <Link to="/mis-reportes" className="font-medium text-marca-700 hover:underline">
-            Mis reportes
-          </Link>{" "}
-          desde este navegador.{" "}
           <Link to="/registro" className="font-medium text-marca-700 hover:underline">
             Crea una cuenta
           </Link>{" "}
-          para ver tus próximos reportes desde cualquier dispositivo.
+          para ver tus próximos reportes en un solo lugar, sin anotar folios.
         </p>
       )}
     </div>
