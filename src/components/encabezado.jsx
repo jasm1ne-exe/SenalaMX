@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { MapPin, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import BloqueUsuario from "./BloqueUsuario";
 
 export default function Encabezado() {
@@ -7,7 +7,8 @@ export default function Encabezado() {
     <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2.5 sm:px-6">
       {/* min-w-0 + truncate: si el título no cabe se corta con "..." en vez de aplastar los botones */}
       <Link to="/" className="flex min-w-0 items-center gap-2 text-sm font-bold sm:text-lg">
-        <MapPin className="h-5 w-5 shrink-0 text-marca-600" />
+        {/* El logo es el mismo archivo que el favicon; alt vacío porque al lado ya dice "SeñalaMX" */}
+        <img src="/favicon.svg" alt="" className="h-7 w-7 shrink-0" />
         <span className="truncate">
           SeñalaMX
           <span className="hidden sm:inline"> MGD, JAL</span>
