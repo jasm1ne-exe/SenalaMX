@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ChartColumn, Check, LayoutDashboard, MapPin, Plus, Search } from "lucide-react";
+import { ChartColumn, Check, LayoutDashboard, Plus, Search } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import BloqueUsuario from "./BloqueUsuario";
 import FiltroCategorias from "./FiltroCategorias";
@@ -30,9 +30,8 @@ export default function PanelLateral({ categorias, filtro, onCambiarFiltro, form
         to="/"
         className="flex min-w-0 items-center gap-2.5 justify-self-start rounded-xl [grid-area:marca] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-500 sm:gap-3"
       >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-marca-600 sm:h-11 sm:w-11">
-          <MapPin className="h-5 w-5 text-white sm:h-6 sm:w-6" />
-        </span>
+        {/* Logo: el mismo archivo que el favicon (ya trae el cuadrado azul) */}
+        <img src="/favicon.svg" alt="" className="h-9 w-9 shrink-0 sm:h-11 sm:w-11" />
         {/* En celular el título y "MGD, JAL" van lado a lado en un solo renglón;
             desde sm vuelven a ir uno debajo del otro */}
         <span className="flex min-w-0 items-baseline gap-1.5 sm:block">
