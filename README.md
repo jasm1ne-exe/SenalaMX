@@ -17,7 +17,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-1C1C1C?style=flat-square&logo=supabase&logoColor=3ECF8E)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 
-[Funcionalidades](#-funcionalidades) · [Roles](#-roles) · [Tecnologías](#-tecnologías) · [Correrlo localmente](#-cómo-correrlo-localmente) · [Despliegue](#-despliegue)
+[Funcionalidades](#funcionalidades) · [Roles](#roles) · [Tecnologías](#tecnologías) · [Correrlo localmente](#cómo-correrlo-localmente) · [Despliegue](#despliegue)
 
 </div>
 
@@ -30,7 +30,7 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 > [!NOTE]
 > **Estado: desarrollo congelado por el momento.** La app sigue en línea y funcionando, pero por ahora no se le están agregando cambios. Ya se pueden crear reportes desde el mapa, consultarlos con su folio, gestionar cuentas, atender reportes por departamento y administrarlo todo desde el panel admin.
 
-## 🔄 Cómo viaja un reporte
+## Cómo viaja un reporte
 
 ```mermaid
 flowchart LR
@@ -51,11 +51,11 @@ flowchart LR
     class F listo
 ```
 
-## 🌐 Demo
+## Demo
 
 Sitio en vivo: **[senalamx.cnpype.workers.dev](https://senalamx.cnpype.workers.dev/)**
 
-## ✨ Funcionalidades
+## Funcionalidades
 
 Todas estas ya están **disponibles**:
 
@@ -107,7 +107,7 @@ El panel `/admin` tiene cuatro pestañas:
 - Las imágenes se comprimen al subirse para eliminar los metadatos con información sensible (como el GPS).
 - Las fotos de evidencia de los funcionarios van en un bucket privado y solo las ven admins y funcionarios; la única que se vuelve pública es la del cierre aprobado de un reporte resuelto.
 
-## 👥 Roles
+## Roles
 
 | Rol | Qué puede hacer |
 | --- | --- |
@@ -119,7 +119,7 @@ El panel `/admin` tiene cuatro pestañas:
 > [!TIP]
 > Los permisos no dependen solo de la interfaz: la base de datos los revisa con Row Level Security y con funciones de Postgres (`publicar_avance`, `crear_solicitud`, `resolver_solicitud`, `cambiar_rol`...). Por ejemplo, un funcionario no puede marcar un reporte como resuelto ni siquiera desde la consola del navegador.
 
-## 🧰 Tecnologías
+## Tecnologías
 
 | Tecnología | Para qué se usa |
 | --- | --- |
@@ -132,7 +132,7 @@ El panel `/admin` tiene cuatro pestañas:
 | browser-image-compression | Comprimir las fotos |
 | [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) con Wrangler | Despliegue |
 
-## 💻 Cómo correrlo localmente
+## Cómo correrlo localmente
 
 **1. Clona el repositorio e instala las dependencias:**
 
@@ -176,7 +176,7 @@ Otros comandos:
 | `npm run preview` | Sirve la versión de `dist/` para probarla |
 | `npm run lint` | Revisa el código con el linter |
 
-## 📁 Estructura del proyecto
+## Estructura del proyecto
 
 ```
 src/
@@ -190,7 +190,7 @@ supabase/
 └── migrations/   # Esquema de la base de datos: tablas, vistas, permisos y funciones
 ```
 
-## 🚀 Despliegue
+## Despliegue
 
 El proyecto se publica en Cloudflare (Workers con archivos estáticos, configurado en `wrangler.jsonc`):
 
@@ -203,7 +203,7 @@ La primera vez pide iniciar sesión en Cloudflare con `npx wrangler login`. Las 
 > [!IMPORTANT]
 > Si un cambio trae migraciones nuevas, aplícalas en Supabase **antes** de publicar. La app nueva puede pedir columnas o funciones que todavía no existen.
 
-## 🧭 Próximos pasos
+## Próximos pasos
 
 El desarrollo está **congelado por el momento**, así que estas ideas quedan pendientes para cuando se retome:
 
