@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/pwa-192x192.png" alt="Logo de SeñalaMX" width="110" />
+<img src="public/favicon.svg" alt="Logo de SeñalaMX: pin de mapa con un signo de exclamación" width="110" />
 
 # SeñalaMX
 
@@ -175,6 +175,11 @@ Otros comandos:
 | `npm run build` | Genera la versión final en `dist/` |
 | `npm run preview` | Sirve la versión de `dist/` para probarla |
 | `npm run lint` | Revisa el código con el linter |
+| `npm run iconos` | Genera los íconos PNG de la app (favicon, Android, iPhone) a partir de `public/favicon.svg` |
+
+### Logo
+
+El logo es un pin de mapa con un signo «!» («aquí hay un problema que señalar») sobre un cuadrado con el azul de la marca (`#1e3fae`). Se diseñó en Figma y vive en `public/favicon.svg`, que se usa como favicon y en el encabezado de la app. Para cambiarlo, edita ese archivo y corre `npm run iconos` para regenerar los demás íconos.
 
 ## Estructura del proyecto
 
@@ -185,7 +190,7 @@ src/
 │   └── estadisticas/  # Tarjetas, gráficas, mapa de zonas y antes/después (los usan /transparencia y el admin)
 ├── context/      # Manejo de la sesión del usuario (AuthProvider)
 └── lib/          # Cliente de Supabase y funciones para reportes, fotos, funcionarios y estadísticas
-public/           # Archivos que se copian tal cual (favicon)
+public/           # Archivos que se copian tal cual: el logo (favicon.svg) y los íconos de la app
 supabase/
 └── migrations/   # Esquema de la base de datos: tablas, vistas, permisos y funciones
 ```
