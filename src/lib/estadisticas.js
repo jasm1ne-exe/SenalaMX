@@ -36,9 +36,15 @@ export function cargarUltimosResueltos() {
 
 // Convierte horas en un texto corto: "45 min", "5 h", "1 día", "12 días".
 // Para días se manda dias * 24. Si no hay dato devuelve "—".
+// Si tardó menos de un minuto dice "menos de 1 min" (antes decía "0 min",
+// que parecía un error).
 export function formatearDuracion(horas) {
   if (horas === null || horas === undefined) return "—";
-  if (horas < 1) return Math.round(horas * 60) + " min";
+  if (horas < 1) {
+    const minutos = Math.round(horas * 60);
+    if (minutos < 1) return "menos de 1 min";
+    return minutos + " min";
+  }
   if (horas < 24) return Math.round(horas) + " h";
   const dias = Math.round(horas / 24);
   return dias === 1 ? "1 día" : dias + " días";
