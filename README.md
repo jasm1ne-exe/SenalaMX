@@ -17,7 +17,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-1C1C1C?style=flat-square&logo=supabase&logoColor=3ECF8E)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 
-[Funcionalidades](#funcionalidades) · [Roles](#roles) · [Tecnologías](#tecnologías) · [Correrlo localmente](#cómo-correrlo-localmente) · [Despliegue](#despliegue)
+[Capturas](#capturas) · [Funcionalidades](#funcionalidades) · [Roles](#roles) · [Tecnologías](#tecnologías) · [Correrlo localmente](#cómo-correrlo-localmente) · [Despliegue](#despliegue)
 
 </div>
 
@@ -54,6 +54,55 @@ flowchart LR
 ## Demo
 
 Sitio en vivo: **[senalamx.cnpype.workers.dev](https://senalamx.cnpype.workers.dev/)**
+
+## Capturas
+
+<table>
+  <tr>
+    <td width="72%"><img src="docs/capturas/mapa-escritorio.jpg" alt="Mapa principal en escritorio: panel con categorías y leyenda de estados a la izquierda, y mapa satelital de Magdalena con los marcadores de los reportes" /></td>
+    <td width="28%"><img src="docs/capturas/mapa-movil.jpg" alt="Mapa principal en celular, con las categorías arriba y el botón Reportar un problema abajo" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Mapa de reportes</b> (escritorio)</td>
+    <td align="center"><b>En el celular</b></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/capturas/formulario-reporte.jpg" alt="Formulario Nuevo reporte abierto sobre el mapa, con categoría, título, descripción y foto opcional" width="85%" />
+  <br />
+  <b>Nuevo reporte:</b> se marca el lugar en el mapa y se llena el formulario.
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/seguimiento.jpg" alt="Seguimiento del folio MGD-0011: reporte resuelto con la foto original, la foto de Así quedó y el historial de cambios" /></td>
+    <td width="50%"><img src="docs/capturas/transparencia.png" alt="Página de resultados: tarjetas con reportes recibidos y resueltos, gráfica por mes, galería antes y después y reportes por categoría" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Seguimiento por folio</b>, con el «Así quedó» y el historial</td>
+    <td align="center"><b>Resultados</b> (<code>/transparencia</code>)</td>
+  </tr>
+</table>
+
+### Panel administrativo
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/admin-reportes.png" alt="Pestaña Reportes del panel admin: lista de reportes con su categoría, departamento, estado y botón Gestionar, con filtros por departamento y estado" /></td>
+    <td width="50%"><img src="docs/capturas/admin-usuarios.png" alt="Pestaña Usuarios del panel admin: buscador y lista de cuentas con selectores de rol y departamento" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Reportes</b>, con filtros por departamento y estado</td>
+    <td align="center"><b>Usuarios</b>: cambio de rol y departamento <sub>(nombres y correos de ejemplo)</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/capturas/admin-estadisticas.png" alt="Pestaña Estadísticas del panel admin: tarjetas de abiertos, rezago, solicitudes y cierres rechazados, tabla por departamento, reportes abiertos más antiguos, gráficas y mapa de zonas" width="70%" />
+  <br />
+  <b>Estadísticas</b>: rezago, tabla por departamento y reportes abiertos más antiguos.
+</p>
 
 ## Funcionalidades
 
