@@ -230,6 +230,8 @@ Otros comandos:
 
 El logo es un pin de mapa con un signo «!» («aquí hay un problema que señalar») sobre un cuadrado con el azul de la marca (`#1e3fae`). Se diseñó en Figma y vive en `public/favicon.svg`, que se usa como favicon y en el encabezado de la app. Para cambiarlo, edita ese archivo y corre `npm run iconos` para regenerar los demás íconos.
 
+Para compartir el logo o usarlo en infografías hay versiones en PNG con fondo transparente en `docs/logo/`: `logo.png` (solo el ícono, 1024×1024), `logo-con-nombre.png` (ícono + «SeñalaMX» en texto oscuro, para fondos claros) y `logo-con-nombre-blanco.png` (con el texto blanco, para fondos oscuros).
+
 ## Estructura del proyecto
 
 ```
