@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tríptico SeñalaMX</title>
+<style>
+  /* ===== Colores de la marca (los mismos del README) ===== */
+  :root {
+    --azul: #1e3fae;
+    --azul-claro: #dbeafe;
+    --ambar: #d97706;
+    --ambar-claro: #fef3c7;
+    --violeta: #7c3aed;
+    --violeta-claro: #ede9fe;
+    --verde: #16a34a;
+    --verde-claro: #dcfce7;
+    --texto: #1f2937;
+  }
+
+  /* ===== Hoja tamaño carta acostada, sin márgenes ===== */
+  @page {
+    size: letter landscape;
+    margin: 0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--texto);
+    background: #9ca3af; /* gris solo para verlo en pantalla */
+    /* para que se impriman los colores de fondo */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Cada "cara" es una hoja carta: 279.4mm x 215.9mm */
+  .cara {
+    width: 279.4mm;
+    height: 215.9mm;
+    margin: 10mm auto;
+    background: white;
+    display: flex;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  /* Cada panel es un tercio de la hoja */
+  .panel {
+    width: 93.13mm;
+    height: 100%;
+    padding: 11mm 8mm 9mm 8mm;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* Al imprimir quitamos lo que solo era para la pantalla */
+  @media print {
+    body { background: white; }
+    .cara {
+      margin: 0;
+      box-shadow: none;
+      page-break-after: always;
+      break-after: page;
+    }
+    .aviso { display: none; }
+  }
+
+  .aviso {
+    text-align: center;
+    padding: 8mm 0 0 0;
+    font-size: 14px;
+    color: #111827;
+  }
+
+  /* ===== Títulos de los paneles ===== */
+  .etiqueta {
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1mm;
+  }
+
+  .titulo {
+    font-size: 22pt;
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 3mm;
+  }
+
+  .raya {
+    width: 18mm;
+    height: 2mm;
+    border-radius: 1mm;
+    margin-bottom: 5mm;
+  }
+
+  .intro {
+    font-size: 10.5pt;
+    line-height: 1.4;
+    margin-bottom: 5mm;
+  }
+
+  /* ===== PORTADA ===== */
+  .portada {
+    background: var(--azul);
+    color: white;
+    align-items: center;
+    text-align: center;
+    padding-top: 12mm;
+  }
+
+  /* círculos decorativos de fondo */
+  .circulo {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+  }
+
+  .portada .logo {
+    width: 62mm;
+    margin-bottom: 4mm;
+    position: relative;
+  }
+
+  .lema {
+    font-size: 17pt;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 2mm;
+    position: relative;
+  }
+
+  .lema span {
+    color: #fcd34d; /* amarillo para resaltar */
+  }
+
+  .subtitulo {
+    font-size: 9.5pt;
+    opacity: 0.85;
+    margin-bottom: 6mm;
+    position: relative;
+  }
+
+  /* Marco de celular hecho con puro CSS */
+  .celular {
+    width: 46mm;
+    background: #0f172a;
+    border-radius: 6mm;
+    padding: 2.5mm 1.8mm;
+    box-shadow: 0 3mm 8mm rgba(0,0,0,0.35);
+    position: relative;
+  }
+
+  .celular img {
+    width: 100%;
+    height: 84mm;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 4mm;
+    display: block;
+  }
+
+  .pie-portada {
+    margin-top: auto;
+    font-size: 8.5pt;
+    line-height: 1.4;
+    position: relative;
+  }
+
+  .pie-portada b {
+    display: block;
+    font-size: 11pt;
+    letter-spacing: 1px;
+  }
+
+  /* ===== EL PROBLEMA ===== */
+  .problema {
+    background: var(--ambar-claro);
+  }
+
+  .problema .etiqueta, .problema .titulo { color: #92400e; }
+  .problema .raya { background: var(--ambar); }
+
+  .punto {
+    display: flex;
+    gap: 3mm;
+    margin-bottom: 6.5mm;
+    align-items: flex-start;
+  }
+
+  .icono {
+    flex-shrink: 0;
+    width: 10mm;
+    height: 10mm;
+    border-radius: 50%;
+    background: white;
+    border: 0.6mm solid var(--ambar);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ambar);
+  }
+
+  .icono svg { width: 5.5mm; height: 5.5mm; }
+
+  .punto p {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+
+  .punto b { display: block; font-size: 11pt; }
+
+  .pregunta {
+    margin-top: auto;
+    background: var(--ambar);
+    color: white;
+    border-radius: 3mm;
+    padding: 4mm;
+    text-align: center;
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+
+  .pregunta b {
+    display: block;
+    font-size: 15pt;
+    margin-bottom: 1mm;
+  }
+
+  /* ===== CONTRAPORTADA (QR) ===== */
+  .contra {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: white;
+  }
+
+  .contra .logo-chico {
+    width: 16mm;
+    margin-bottom: 4mm;
+  }
+
+  .contra h2 {
+    font-size: 19pt;
+    font-weight: 800;
+    color: var(--azul);
+    line-height: 1.1;
+    margin-bottom: 2mm;
+  }
+
+  .contra p {
+    font-size: 9.5pt;
+    color: #4b5563;
+    margin-bottom: 6mm;
+    line-height: 1.4;
+  }
+
+  .marco-qr {
+    border: 1mm solid var(--azul);
+    border-radius: 5mm;
+    padding: 3mm;
+    background: white;
+    margin-bottom: 4mm;
+  }
+
+  .marco-qr img {
+    width: 52mm;
+    height: 52mm;
+    display: block;
+  }
+
+  .liga {
+    font-size: 9pt;
+    font-weight: 700;
+    color: var(--azul);
+    background: var(--azul-claro);
+    border-radius: 10mm;
+    padding: 1.5mm 4mm;
+  }
+
+  /* ===== LA SOLUCIÓN ===== */
+  .solucion .etiqueta, .solucion .titulo { color: var(--azul); }
+  .solucion .raya { background: var(--azul); }
+
+  .paso {
+    display: flex;
+    gap: 3mm;
+    margin-bottom: 5mm;
+    align-items: flex-start;
+  }
+
+  .numero {
+    flex-shrink: 0;
+    width: 8mm;
+    height: 8mm;
+    border-radius: 50%;
+    color: white;
+    font-weight: 800;
+    font-size: 11pt;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .paso p {
+    font-size: 9.8pt;
+    line-height: 1.3;
+  }
+
+  .paso b { display: block; font-size: 11pt; }
+
+  .captura {
+    margin-top: auto;
+    width: 100%;
+    border-radius: 2.5mm;
+    border: 0.5mm solid #cbd5e1;
+    display: block;
+  }
+
+  .folio {
+    margin-top: 2.5mm;
+    font-size: 8.5pt;
+    text-align: center;
+    color: #475569;
+  }
+
+  .folio code {
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    color: var(--azul);
+    background: var(--azul-claro);
+    padding: 0.3mm 1.5mm;
+    border-radius: 1mm;
+  }
+
+  /* ===== TECNOLOGÍAS ===== */
+  .tecnologias {
+    background: #f8fafc;
+    border-left: 0.3mm dashed #cbd5e1;
+    border-right: 0.3mm dashed #cbd5e1;
+  }
+
+  .tecnologias .etiqueta, .tecnologias .titulo { color: var(--violeta); }
+  .tecnologias .raya { background: var(--violeta); }
+
+  .tarjeta {
+    background: white;
+    border-radius: 2.5mm;
+    padding: 3.2mm 3mm;
+    margin-bottom: 4mm;
+    border-left: 2mm solid var(--violeta);
+    box-shadow: 0 0.5mm 1.5mm rgba(0,0,0,0.08);
+  }
+
+  .tarjeta b {
+    display: block;
+    font-size: 10.5pt;
+  }
+
+  .tarjeta span {
+    display: block;
+    font-size: 8.5pt;
+    color: #4b5563;
+    line-height: 1.3;
+  }
+
+  .nube {
+    margin-top: auto;
+    text-align: center;
+    font-size: 8.5pt;
+    color: #4b5563;
+    line-height: 1.4;
+  }
+
+  /* ===== PROPUESTA DE VALOR ===== */
+  .valor .etiqueta, .valor .titulo { color: var(--verde); }
+  .valor .raya { background: var(--verde); }
+
+  .beneficio {
+    border-radius: 2.5mm;
+    padding: 2.6mm 3mm;
+    margin-bottom: 2.6mm;
+    display: flex;
+    gap: 2.5mm;
+    align-items: flex-start;
+  }
+
+  /* circulito de color con el icono en blanco */
+  .beneficio .emoji {
+    flex-shrink: 0;
+    width: 8mm;
+    height: 8mm;
+    border-radius: 50%;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .beneficio .emoji svg { width: 4.6mm; height: 4.6mm; }
+
+  .candado {
+    width: 3.5mm;
+    height: 3.5mm;
+    color: var(--violeta);
+    vertical-align: -0.6mm;
+  }
+
+  .beneficio p {
+    font-size: 8.8pt;
+    line-height: 1.3;
+  }
+
+  .beneficio b { display: block; font-size: 10pt; }
+
+  .captura-valor {
+    margin-top: auto;
+    width: 100%;
+    height: 42mm;          /* la imagen es muy alta, solo mostramos la parte de arriba */
+    object-fit: cover;
+    object-position: top;
+    border-radius: 2.5mm;
+    border: 0.5mm solid #cbd5e1;
+    display: block;
+  }
+
+  .pie-captura {
+    font-size: 8pt;
+    text-align: center;
+    color: #475569;
+    margin: 1.5mm 0 3mm 0;
+  }
+
+  .sello {
+    background: var(--verde);
+    color: white;
+    border-radius: 3mm;
+    padding: 3.5mm;
+    text-align: center;
+    font-size: 9pt;
+    line-height: 1.35;
+  }
+
+  .sello b {
+    display: block;
+    font-size: 12.5pt;
+  }
+</style>
+</head>
+<body>
+
+<p class="aviso">
+  Para imprimir: <b>Ctrl + P</b> → tamaño Carta, horizontal, márgenes <b>Ninguno</b>,
+  activar <b>Gráficos de fondo</b>, doble cara <b>volteando por el borde corto</b>.
+</p>
+
+<!-- =====================================================
+     CARA EXTERIOR (hoja 1)
+     izquierda = solapa que se ve al abrir la portada
+     centro    = contraportada (atrás del tríptico doblado)
+     derecha   = portada
+     ===================================================== -->
+<div class="cara">
+
+  <!-- SOLAPA: EL PROBLEMA -->
+  <section class="panel problema">
+    <div class="etiqueta">01 · El problema</div>
+    <h1 class="titulo">Muchos reportes se pierden</h1>
+    <div class="raya"></div>
+
+    <p class="intro">
+      En muchos municipios, reportar un bache, una lámpara fundida
+      o una fuga de agua todavía puede ser complicado.
+    </p>
+
+    <div class="punto">
+      <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></div>
+      <p><b>Muchos canales, poco orden</b>
+        Llegan por llamada, WhatsApp o ventanilla y es difícil llevar un registro completo.</p>
+    </div>
+
+    <div class="punto">
+      <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.3-1.5 2.4v.5"/><path d="M12 18h.01"/></svg></div>
+      <p><b>El ciudadano se queda con la duda</b>
+        Muchas veces no sabe si su reporte se recibió o en qué va.</p>
+    </div>
+
+    <div class="punto">
+      <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg></div>
+      <p><b>¿A quién le toca?</b>
+        A veces el reporte pasa por varios departamentos antes de llegar al correcto.</p>
+    </div>
+
+    <div class="punto">
+      <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></div>
+      <p><b>Sin datos para decidir</b>
+        Sin un registro, es difícil ver dónde se acumulan los problemas y qué se atrasa.</p>
+    </div>
+
+    <div class="pregunta">
+      <b>“¿Para qué reporto?”</b>
+      Con el tiempo, mucha gente deja de reportar y los problemas siguen ahí.
+    </div>
+  </section>
+
+  <!-- CONTRAPORTADA: QR -->
+  <section class="panel contra">
+    <img class="logo-chico" src="../logo/logo.png" alt="Logo SeñalaMX">
+    <h2>Escanéame<br>y pruébala</h2>
+    <p>La app ya está en línea.<br>Ábrela desde tu celular y<br>haz tu primer reporte.</p>
+
+    <div class="marco-qr">
+      <img src="qr.svg" alt="Código QR al sitio de SeñalaMX">
+    </div>
+
+    <div class="liga">senalamx.cnpype.workers.dev</div>
+  </section>
+
+  <!-- PORTADA -->
+  <section class="panel portada">
+    <!-- círculos de adorno -->
+    <div class="circulo" style="width:70mm; height:70mm; top:-20mm; left:-25mm;"></div>
+    <div class="circulo" style="width:50mm; height:50mm; bottom:30mm; right:-22mm;"></div>
+
+    <img class="logo" src="../logo/logo-con-nombre-blanco.png" alt="SeñalaMX">
+
+    <div class="lema">Si lo señalas,<br><span>se puede arreglar</span></div>
+    <div class="subtitulo">Reportes ciudadanos en el mapa</div>
+
+    <div class="celular">
+      <img src="../capturas/mapa-movil.jpg" alt="SeñalaMX en el celular">
+    </div>
+
+    <div class="pie-portada">
+      <b>CBTis 244 · CNPYPE 2027</b>
+      Prototipo de desarrollo de software
+    </div>
+  </section>
+
+</div>
+
+<!-- =====================================================
+     CARA INTERIOR (hoja 2)
+     ===================================================== -->
+<div class="cara">
+
+  <!-- LA SOLUCIÓN -->
+  <section class="panel solucion">
+    <div class="etiqueta">02 · La solución</div>
+    <h1 class="titulo">SeñalaMX</h1>
+    <div class="raya"></div>
+
+    <p class="intro">
+      Una app web donde el ciudadano <b>marca el problema en el mapa</b>
+      y sigue cada paso hasta que se arregla.
+    </p>
+
+    <div class="paso">
+      <div class="numero" style="background: var(--azul);">1</div>
+      <p><b>Marca el problema</b> Pone el punto en el mapa, elige la categoría y agrega una foto.</p>
+    </div>
+
+    <div class="paso">
+      <div class="numero" style="background: var(--ambar);">2</div>
+      <p><b>Llega al departamento</b> Se asigna solo: Obras Públicas, Alumbrado, Limpia, Agua…</p>
+    </div>
+
+    <div class="paso">
+      <div class="numero" style="background: var(--violeta);">3</div>
+      <p><b>Se publican avances</b> El funcionario informa lo que va haciendo.</p>
+    </div>
+
+    <div class="paso">
+      <div class="numero" style="background: var(--verde);">4</div>
+      <p><b>“Así quedó”</b> Se cierra con foto del trabajo terminado, aprobada por el administrador.</p>
+    </div>
+
+    <img class="captura" src="../capturas/formulario-reporte.jpg" alt="Formulario para crear un reporte">
+    <div class="folio">Con tu folio <code>MGD-0007</code> consultas tu reporte cuando quieras.</div>
+  </section>
+
+  <!-- TECNOLOGÍAS -->
+  <section class="panel tecnologias">
+    <div class="etiqueta">03 · Tecnologías</div>
+    <h1 class="titulo">¿Con qué está hecha?</h1>
+    <div class="raya"></div>
+
+    <div class="tarjeta" style="border-left-color: #0ea5e9;">
+      <b>React 19 + Vite</b>
+      <span>La interfaz de la app y su compilación.</span>
+    </div>
+
+    <div class="tarjeta" style="border-left-color: #06b6d4;">
+      <b>Tailwind CSS 4</b>
+      <span>Estilos, para que se vea bien en celular y en computadora.</span>
+    </div>
+
+    <div class="tarjeta" style="border-left-color: #16a34a;">
+      <b>Leaflet + OpenFreeMap</b>
+      <span>El mapa interactivo, con vista de calles y satélite.</span>
+    </div>
+
+    <div class="tarjeta" style="border-left-color: #10b981;">
+      <b>Supabase</b>
+      <span>Cuentas, base de datos PostgreSQL con permisos por rol y fotos.</span>
+    </div>
+
+    <div class="tarjeta" style="border-left-color: #7c3aed;">
+      <b>Recharts</b>
+      <span>Gráficas de estadísticas y resultados.</span>
+    </div>
+
+    <div class="tarjeta" style="border-left-color: #f38020;">
+      <b>Cloudflare Workers</b>
+      <span>Publica la app en internet, rápida desde cualquier lugar.</span>
+    </div>
+
+    <div class="nube">
+      <svg class="candado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Los permisos los revisa la <b>base de datos</b>,<br>no solo la pantalla.
+    </div>
+  </section>
+
+  <!-- PROPUESTA DE VALOR -->
+  <section class="panel valor">
+    <div class="etiqueta">04 · Propuesta de valor</div>
+    <h1 class="titulo">¿Por qué SeñalaMX?</h1>
+    <div class="raya"></div>
+
+    <div class="beneficio" style="background: var(--azul-claro);">
+      <div class="emoji" style="background: var(--azul);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></div>
+      <p><b>Para el ciudadano</b> Reporta en un minuto, con o sin cuenta, y sigue su folio.</p>
+    </div>
+
+    <div class="beneficio" style="background: var(--ambar-claro);">
+      <div class="emoji" style="background: var(--ambar);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h18"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="M12 2l9 5H3z"/></svg></div>
+      <p><b>Para el ayuntamiento</b> Cada reporte llega al departamento correcto y con las <b style="display:inline; font-size:inherit;">estadísticas</b> se ve qué está atrasado.</p>
+    </div>
+
+    <div class="beneficio" style="background: var(--violeta-claro);">
+      <div class="emoji" style="background: var(--violeta);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-4M13 17V8M18 17v-7"/></svg></div>
+      <p><b>Transparencia</b> Página pública de resultados con fotos del antes y después.</p>
+    </div>
+
+    <div class="beneficio" style="background: var(--verde-claro);">
+      <div class="emoji" style="background: var(--verde);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <p><b>Privacidad</b> La ubicación se muestra aproximada y las fotos se suben sin datos de GPS.</p>
+    </div>
+
+    <img class="captura-valor" src="../capturas/transparencia.png" alt="Página pública de resultados">
+    <div class="pie-captura">Página pública de resultados</div>
+
+    <div class="sello">
+      <b>Gratis y de código abierto</b>
+      Pensada para Magdalena, Jalisco,<br>adaptable a cualquier municipio.
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>
