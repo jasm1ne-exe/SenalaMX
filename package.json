@@ -10,7 +10,11 @@
     "test": "vitest",
     "preview": "vite preview",
     "iconos": "pwa-assets-generator",
-    "deploy": "vite build && wrangler deploy"
+    "deploy": "vite build && wrangler deploy",
+    "db:nueva": "supabase migration new",
+    "db:estado": "supabase migration list --remote",
+    "db:probar": "supabase db push --remote --dry-run",
+    "db:push": "supabase db push --remote"
   },
   "dependencies": {
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",
@@ -36,6 +40,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.6",
     "globals": "^17.12.0",
+    "supabase": "^3.6.0",
     "vite": "^8.3.0",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
