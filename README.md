@@ -198,10 +198,15 @@ VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=tu-clave-publica
 ```
 
-**3. Prepara la base de datos:** en Supabase › SQL Editor ejecuta, **uno por uno y en orden**, los archivos de `supabase/migrations/` (el nombre empieza con la fecha).
+**3. Prepara la base de datos** con la CLI de Supabase (ya viene en las dependencias, no hay que instalar nada aparte):
 
-> [!WARNING]
-> `20261203000000_rol_funcionario.sql` tiene que ir solo, antes de `20261203000001_departamentos_y_solicitudes.sql`, porque Postgres no deja usar un valor nuevo de un enum en la misma ejecución en que se crea.
+```bash
+npx supabase login                          # abre el navegador para iniciar sesión
+npx supabase link --project-ref <ref>       # <ref> es lo que va antes de .supabase.co en tu URL; pide la contraseña de la base
+npm run db:push                             # aplica todas las migraciones de supabase/migrations/ en orden
+```
+
+La CLI guarda en la base qué migraciones ya se aplicaron, así que `db:push` solo corre las que faltan.
 
 **4. Crea el primer admin:** regístrate en la app y luego ejecuta en el SQL Editor:
 
@@ -225,6 +230,13 @@ Otros comandos:
 | `npm run preview` | Sirve la versión de `dist/` para probarla |
 | `npm run lint` | Revisa el código con el linter |
 | `npm run iconos` | Genera los íconos PNG de la app (favicon, Android, iPhone) a partir de `public/favicon.svg` |
+| `npm run db:nueva -- <nombre>` | Crea un archivo de migración vacío en `supabase/migrations/` |
+| `npm run db:estado` | Muestra qué migraciones hay en la carpeta y cuáles ya están en Supabase |
+| `npm run db:probar` | Dice qué migraciones se aplicarían, sin aplicar nada |
+| `npm run db:push` | Aplica en Supabase las migraciones que faltan |
+
+> [!NOTE]
+> `db:nueva` le pone al archivo la fecha y hora de ese momento. Si ya hay migraciones con fecha más adelante (pasó con `20261212000000` y `20261213000000`), la nueva quedaría antes y `db:push` la rechaza: renombra el archivo con una fecha posterior a la última.
 
 ### Logo
 
@@ -243,6 +255,7 @@ src/
 └── lib/          # Cliente de Supabase y funciones para reportes, fotos, funcionarios y estadísticas
 public/           # Archivos que se copian tal cual: el logo (favicon.svg) y los íconos de la app
 supabase/
+├── config.jsonc  # Configuración de la CLI de Supabase
 └── migrations/   # Esquema de la base de datos: tablas, vistas, permisos y funciones
 ```
 
@@ -257,7 +270,7 @@ npm run deploy   # = vite build && wrangler deploy
 La primera vez pide iniciar sesión en Cloudflare con `npx wrangler login`. Las variables de Supabase se toman del `.env.local` al compilar, porque Vite las mete en el código final.
 
 > [!IMPORTANT]
-> Si un cambio trae migraciones nuevas, aplícalas en Supabase **antes** de publicar. La app nueva puede pedir columnas o funciones que todavía no existen.
+> Si un cambio trae migraciones nuevas, aplícalas en Supabase **antes** de publicar (`npm run db:probar` para revisar y luego `npm run db:push`). La app nueva puede pedir columnas o funciones que todavía no existen.
 
 ## Próximos pasos
 
