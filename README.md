@@ -7,7 +7,6 @@
 ### Sistema web de gestión y monitoreo de reportes ciudadanos
 
 [![Ver sitio en vivo](https://img.shields.io/badge/Ver%20sitio%20en%20vivo-1e3fae?style=for-the-badge)](https://senalamx.cnpype.workers.dev/)
-![Estado: desarrollo congelado](https://img.shields.io/badge/estado-congelado-64748b?style=for-the-badge)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-16a34a?style=for-the-badge)](LICENSE)
 
 ![React](https://img.shields.io/badge/React%2019-20232A?style=flat-square&logo=react&logoColor=61DAFB)
@@ -27,8 +26,10 @@ Aplicación web para que los habitantes de un municipio reporten problemas de la
 
 El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, aunque puede usarse en cualquier municipio.
 
+Este proyecto se hizo para participar en el **XXIX Concurso Nacional de Prototipos y Proyectos de Emprendimiento de la DGETI**, representando al **CBTis 244**.
+
 > [!NOTE]
-> **Estado: desarrollo congelado por el momento.** La app sigue en línea y funcionando, pero por ahora no se le están agregando cambios. Ya se pueden crear reportes desde el mapa, consultarlos con su folio, gestionar cuentas, atender reportes por departamento y administrarlo todo desde el panel admin.
+> La app está en línea y funcionando. Ya se pueden crear reportes desde el mapa, consultarlos con su folio, gestionar cuentas, atender reportes por departamento y administrarlo todo desde el panel admin.
 
 ## Cómo viaja un reporte
 
@@ -285,7 +286,7 @@ La primera vez pide iniciar sesión en Cloudflare con `npx wrangler login`. Las 
 
 ## Próximos pasos
 
-El desarrollo está **congelado por el momento**, así que estas ideas quedan pendientes para cuando se retome:
+Estas son algunas ideas pendientes:
 
 - [ ] Panel admin: buscador por título y paginación en la lista de reportes.
 - [ ] Notificaciones al ciudadano cuando su reporte cambia de estado, al funcionario cuando le llega un reporte o le responden una solicitud, y al admin cuando hay solicitudes pendientes.
