@@ -1,11 +1,16 @@
-import {useState} from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { supabase } from "../lib/supabaseClient";
 import Boton from "../components/ui/Boton";
 import Campo from "../components/ui/Campo";
 import TarjetaAcceso from "../components/ui/TarjetaAcceso";
 import { claseControl } from "../components/ui/clases";
+import VerificacionInvisible from "../components/VerificacionInvisible";
+import { esErrorCaptcha, esperarPase, MENSAJE_ERROR_VERIFICACION } from "../lib/captcha";
+
 export default function RecuperarContrasena() {
+  // Verificación invisible contra bots (ver VerificacionInvisible.jsx)
+  const verificacionRef = useRef(null);
   const [email, setEmail] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
@@ -17,14 +22,28 @@ export default function RecuperarContrasena() {
     setExito(false);
     setEnviando(true);
 
+    let pase;
+    try {
+      pase = await esperarPase(verificacionRef);
+    } catch (err) {
+      console.error(err);
+      setEnviando(false);
+      setError(MENSAJE_ERROR_VERIFICACION);
+      verificacionRef.current?.reset();
+      return;
+    }
+
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}nueva-contrasena`,
+      captchaToken: pase ?? undefined,
     });
 
     setEnviando(false);
+    // El pase ya se usó: se pide otro por si hay que volver a intentar
+    verificacionRef.current?.reset();
 
     if (error) {
-      setError("Hubo un error al enviar el correo");
+      setError(esErrorCaptcha(error) ? MENSAJE_ERROR_VERIFICACION : "Hubo un error al enviar el correo");
     } else {
       setExito(true);
     }
@@ -51,6 +70,9 @@ export default function RecuperarContrasena() {
         <Boton type="submit" cargando={enviando}>
           {enviando ? "Enviando..." : "Enviar instrucciones"}
         </Boton>
+
+        {/* No se ve nada en pantalla */}
+        <VerificacionInvisible ref={verificacionRef} />
 
         <p className="text-center text-sm text-slate-600">
           <Link to="/login" className="font-medium text-marca-700 hover:underline">Volver a iniciar sesión</Link>

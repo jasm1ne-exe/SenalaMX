@@ -8,7 +8,18 @@ export default function AuthProvider({ children }) {
   const [perfil, setPerfil] = useState(null);
   const [cargando, setCargando] = useState(true);
 
-  const user = session?.user ?? null;
+  // Hay dos tipos de sesión:
+  // - Cuenta real: la persona se registró con correo y contraseña.
+  // - Sesión anónima: la crea el formulario de reporte (después del captcha
+  //   invisible) para quien reporta sin cuenta. No tiene correo ni nombre.
+  // "user" solo es la cuenta real. Así el menú, el login, el registro y las
+  // rutas protegidas tratan al anónimo como "sin sesión", igual que antes.
+  // "idSesion" es el id de cualquier sesión (anónima o real); lo usan el
+  // formulario de reporte y "Mis reportes".
+  const usuarioSesion = session?.user ?? null;
+  const esAnonimo = usuarioSesion?.is_anonymous === true;
+  const user = esAnonimo ? null : usuarioSesion;
+  const idSesion = usuarioSesion?.id ?? null;
   const userId = user?.id;
 
   // 1) Escuchar la sesión
@@ -49,6 +60,8 @@ export default function AuthProvider({ children }) {
     cargandoPerfil,
     cargando,
     user,
+    esAnonimo,
+    idSesion,
     perfil: perfilActual,
     esAdmin: perfilActual?.rol === "admin",
     // Funcionario de un departamento del ayuntamiento (perfil.departamento_id)

@@ -3,10 +3,11 @@ import { LoaderCircle } from "lucide-react";
 
 import { useAuth } from "../context/useAuth";
 
-// Envuelve las páginas que necesitan sesión iniciada (cualquier rol).
+// Envuelve las páginas que necesitan una sesión: cuenta real (cualquier rol)
+// o sesión anónima (la que se crea al reportar sin cuenta).
 // Es como RutaAdmin, pero sin revisar el rol.
 export default function RutaSesion({ children }) {
-  const { user, cargando } = useAuth();
+  const { idSesion, cargando } = useAuth();
 
   if (cargando) {
     return (
@@ -15,6 +16,6 @@ export default function RutaSesion({ children }) {
       </div>
     );
   }
-  if (!user) return <Navigate to="/login" replace />;
+  if (!idSesion) return <Navigate to="/login" replace />;
   return children;
 }

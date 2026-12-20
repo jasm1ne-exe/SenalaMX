@@ -127,7 +127,7 @@ Todas estas ya están **disponibles**:
 
 - Registro con confirmación por correo, inicio y cierre de sesión, y recuperación de contraseña.
 - Los reportes se pueden enviar **con o sin cuenta**; si hay sesión, el reporte queda asociado al usuario.
-- Página **Mis reportes** (`/mis-reportes`) para quien tiene cuenta: la lista de sus reportes con su estado (incluidos los rechazados) y enlace al seguimiento de cada uno, sin tener que anotar folios.
+- Página **Mis reportes** (`/mis-reportes`): la lista de los reportes de la persona con su estado (incluidos los rechazados) y enlace al seguimiento de cada uno, sin tener que anotar folios. Con cuenta se ve desde cualquier dispositivo; quien reporta sin cuenta la ve desde el mismo navegador.
 
 ### Departamentos y funcionarios
 
@@ -155,6 +155,7 @@ El panel `/admin` tiene cuatro pestañas:
 - La foto y la dirección solo se muestran cuando el reporte pasa a *en revisión*, *en proceso* o *resuelto*, y los reportes rechazados no aparecen en el mapa.
 - Las imágenes se comprimen al subirse para eliminar los metadatos con información sensible (como el GPS).
 - Las fotos de evidencia de los funcionarios van en un bucket privado y solo las ven admins y funcionarios; la única que se vuelve pública es la del cierre aprobado de un reporte resuelto.
+- **Protección contra spam sin molestar al usuario:** un captcha invisible de Cloudflare Turnstile (no se ve nada en pantalla) protege el envío de reportes, el login, el registro y la recuperación de contraseña. Quien reporta sin cuenta recibe en segundo plano una sesión anónima de Supabase; sin sesión no se pueden crear reportes ni subir fotos, y cada sesión tiene un límite de 10 reportes y 10 fotos por hora.
 
 ## Roles
 
@@ -179,6 +180,7 @@ El panel `/admin` tiene cuatro pestañas:
 | React Router | Las páginas de la app |
 | [Recharts](https://recharts.org/) | Gráficas de estadísticas |
 | browser-image-compression | Comprimir las fotos |
+| [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) con @marsidev/react-turnstile | Captcha invisible contra spam |
 | [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) con Wrangler | Despliegue |
 
 ## Cómo correrlo localmente
@@ -196,7 +198,10 @@ npm install
 ```env
 VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=tu-clave-publica
+VITE_TURNSTILE_SITE_KEY=site-key-de-turnstile
 ```
+
+Si no pones `VITE_TURNSTILE_SITE_KEY`, la app funciona sin captcha (solo sirve mientras el captcha esté apagado en Supabase).
 
 **3. Prepara la base de datos** con la CLI de Supabase (ya viene en las dependencias, no hay que instalar nada aparte):
 
@@ -207,6 +212,12 @@ npm run db:push                             # aplica todas las migraciones de su
 ```
 
 La CLI guarda en la base qué migraciones ya se aplicaron, así que `db:push` solo corre las que faltan.
+
+Para la protección contra spam:
+
+- En Cloudflare › Turnstile crea un widget en modo **Invisible** con los dominios `localhost` y el de tu sitio. La **Site Key** va en `.env.local` (`VITE_TURNSTILE_SITE_KEY`).
+- En Supabase › Authentication activa **Allow anonymous sign-ins** y, en **Attack Protection**, activa el captcha con Turnstile pegando la **Secret Key** (nunca va en el código).
+- Si instalas desde cero, `db:push` ya deja puestos los límites (`volver_cerrar_spam`), así que activa el captcha y las sesiones anónimas antes de abrir la app a la gente; sin eso nadie puede reportar sin cuenta.
 
 **4. Crea el primer admin:** regístrate en la app y luego ejecuta en el SQL Editor:
 
